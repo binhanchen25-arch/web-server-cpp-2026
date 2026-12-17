@@ -30,4 +30,4 @@ curl -i http://127.0.0.1:8020/
 | `bin/conf/` | 完整服务的 YAML 配置示例 |
 | `tests/` | 各模块的独立测试程序 |
 
-Sylar 由 sylar-yin 开发，原项目附有[服务器框架教程](https://www.bilibili.com/video/av53602631/)。
+
