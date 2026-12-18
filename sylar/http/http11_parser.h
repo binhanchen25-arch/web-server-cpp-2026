@@ -1,6 +1,6 @@
 /**
- * @file bytearray.h
- * @brief 二进制数组(序列化/反序列化)
+ * @file http11_parser.h
+ * @brief HTTP 请求解析器
  * @author sylar.yin
  * @email 564628276@qq.com
  * @date 2019-06-03
@@ -14,14 +14,11 @@
 typedef struct http_parser { 
   int cs;
   size_t body_start;
-  int content_len;
   size_t nread;
   size_t mark;
   size_t field_start;
   size_t field_len;
   size_t query_start;
-  int xml_sent;
-  int json_sent;
 
   void *data;
 

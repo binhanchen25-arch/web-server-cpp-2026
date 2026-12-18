@@ -1,5 +1,6 @@
 #include "http.h"
 #include "sylar/util.h"
+#include <cstring>
 
 namespace sylar {
 namespace http {
@@ -22,18 +23,14 @@ HttpMethod CharsToHttpMethod(const char* m, size_t length) {
     return HttpMethod::INVALID_METHOD;
 }
 
-static const char* s_method_string[] = {
-#define XX(num, name, string) #string,
-    HTTP_METHOD_MAP(XX)
-#undef XX
-};
-
 const char* HttpMethodToString(const HttpMethod& m) {
-    uint32_t idx = (uint32_t)m;
-    if(idx >= (sizeof(s_method_string) / sizeof(s_method_string[0]))) {
-        return "<unknown>";
+    switch(m) {
+#define XX(num, name, string) case HttpMethod::name: return #string;
+        HTTP_METHOD_MAP(XX)
+#undef XX
+        default:
+            return "<unknown>";
     }
-    return s_method_string[idx];
 }
 
 const char* HttpStatusToString(const HttpStatus& s) {
@@ -57,7 +54,6 @@ HttpRequest::HttpRequest(uint8_t version, bool close)
     :m_method(HttpMethod::GET)
     ,m_version(version)
     ,m_close(close)
-    ,m_websocket(false)
     ,m_parserParamFlag(0)
     ,m_path("/") {
 }
@@ -171,11 +167,9 @@ std::ostream& HttpRequest::dump(std::ostream& os) const {
        << "."
        << ((uint32_t)(m_version & 0x0F))
        << "\r\n";
-    if(!m_websocket) {
-        os << "connection: " << (m_close ? "close" : "keep-alive") << "\r\n";
-    }
+    os << "connection: " << (m_close ? "close" : "keep-alive") << "\r\n";
     for(auto& i : m_headers) {
-        if(!m_websocket && strcasecmp(i.first.c_str(), "connection") == 0) {
+        if(strcasecmp(i.first.c_str(), "connection") == 0) {
             continue;
         }
         os << i.first << ": " << i.second << "\r\n";
@@ -264,8 +258,7 @@ void HttpRequest::initCookies() {
 HttpResponse::HttpResponse(uint8_t version, bool close)
     :m_status(HttpStatus::OK)
     ,m_version(version)
-    ,m_close(close)
-    ,m_websocket(false) {
+    ,m_close(close) {
 }
 
 std::string HttpResponse::getHeader(const std::string& key, const std::string& def) const {
@@ -325,7 +318,7 @@ std::ostream& HttpResponse::dump(std::ostream& os) const {
        << "\r\n";
 
     for(auto& i : m_headers) {
-        if(!m_websocket && strcasecmp(i.first.c_str(), "connection") == 0) {
+        if(strcasecmp(i.first.c_str(), "connection") == 0) {
             continue;
         }
         os << i.first << ": " << i.second << "\r\n";
@@ -333,9 +326,7 @@ std::ostream& HttpResponse::dump(std::ostream& os) const {
     for(auto& i : m_cookies) {
         os << "Set-Cookie: " << i << "\r\n";
     }
-    if(!m_websocket) {
-        os << "connection: " << (m_close ? "close" : "keep-alive") << "\r\n";
-    }
+    os << "connection: " << (m_close ? "close" : "keep-alive") << "\r\n";
     if(!m_body.empty()) {
         os << "content-length: " << m_body.size() << "\r\n\r\n"
            << m_body;

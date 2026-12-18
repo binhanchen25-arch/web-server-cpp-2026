@@ -33,9 +33,7 @@ public:
      */
     enum Type {
         /// TCP类型
-        TCP = SOCK_STREAM,
-        /// UDP类型
-        UDP = SOCK_DGRAM
+        TCP = SOCK_STREAM
     };
 
     /**
@@ -46,8 +44,6 @@ public:
         IPv4 = AF_INET,
         /// IPv6 socket
         IPv6 = AF_INET6,
-        /// Unix socket
-        UNIX = AF_UNIX,
     };
 
     /**
@@ -57,40 +53,14 @@ public:
     static Socket::ptr CreateTCP(sylar::Address::ptr address);
 
     /**
-     * @brief 创建UDP Socket(满足地址类型)
-     * @param[in] address 地址
-     */
-    static Socket::ptr CreateUDP(sylar::Address::ptr address);
-
-    /**
      * @brief 创建IPv4的TCP Socket
      */
     static Socket::ptr CreateTCPSocket();
 
     /**
-     * @brief 创建IPv4的UDP Socket
-     */
-    static Socket::ptr CreateUDPSocket();
-
-    /**
      * @brief 创建IPv6的TCP Socket
      */
     static Socket::ptr CreateTCPSocket6();
-
-    /**
-     * @brief 创建IPv6的UDP Socket
-     */
-    static Socket::ptr CreateUDPSocket6();
-
-    /**
-     * @brief 创建Unix的TCP Socket
-     */
-    static Socket::ptr CreateUnixTCPSocket();
-
-    /**
-     * @brief 创建Unix的UDP Socket
-     */
-    static Socket::ptr CreateUnixUDPSocket();
 
     /**
      * @brief Socket构造函数
@@ -167,15 +137,6 @@ public:
     virtual bool bind(const Address::ptr addr);
 
     /**
-     * @brief 连接地址
-     * @param[in] addr 目标地址
-     * @param[in] timeout_ms 超时时间(毫秒)
-     */
-    virtual bool connect(const Address::ptr addr, uint64_t timeout_ms = -1);
-
-    virtual bool reconnect(uint64_t timeout_ms = -1);
-
-    /**
      * @brief 监听socket
      * @param[in] backlog 未完成连接队列的最大长度
      * @result 返回监听是否成功
@@ -201,44 +162,6 @@ public:
     virtual int send(const void* buffer, size_t length, int flags = 0);
 
     /**
-     * @brief 发送数据
-     * @param[in] buffers 待发送数据的内存(iovec数组)
-     * @param[in] length 待发送数据的长度(iovec长度)
-     * @param[in] flags 标志字
-     * @return
-     *      @retval >0 发送成功对应大小的数据
-     *      @retval =0 socket被关闭
-     *      @retval <0 socket出错
-     */
-    virtual int send(const iovec* buffers, size_t length, int flags = 0);
-
-    /**
-     * @brief 发送数据
-     * @param[in] buffer 待发送数据的内存
-     * @param[in] length 待发送数据的长度
-     * @param[in] to 发送的目标地址
-     * @param[in] flags 标志字
-     * @return
-     *      @retval >0 发送成功对应大小的数据
-     *      @retval =0 socket被关闭
-     *      @retval <0 socket出错
-     */
-    virtual int sendTo(const void* buffer, size_t length, const Address::ptr to, int flags = 0);
-
-    /**
-     * @brief 发送数据
-     * @param[in] buffers 待发送数据的内存(iovec数组)
-     * @param[in] length 待发送数据的长度(iovec长度)
-     * @param[in] to 发送的目标地址
-     * @param[in] flags 标志字
-     * @return
-     *      @retval >0 发送成功对应大小的数据
-     *      @retval =0 socket被关闭
-     *      @retval <0 socket出错
-     */
-    virtual int sendTo(const iovec* buffers, size_t length, const Address::ptr to, int flags = 0);
-
-    /**
      * @brief 接受数据
      * @param[out] buffer 接收数据的内存
      * @param[in] length 接收数据的内存大小
@@ -249,44 +172,6 @@ public:
      *      @retval <0 socket出错
      */
     virtual int recv(void* buffer, size_t length, int flags = 0);
-
-    /**
-     * @brief 接受数据
-     * @param[out] buffers 接收数据的内存(iovec数组)
-     * @param[in] length 接收数据的内存大小(iovec数组长度)
-     * @param[in] flags 标志字
-     * @return
-     *      @retval >0 接收到对应大小的数据
-     *      @retval =0 socket被关闭
-     *      @retval <0 socket出错
-     */
-    virtual int recv(iovec* buffers, size_t length, int flags = 0);
-
-    /**
-     * @brief 接受数据
-     * @param[out] buffer 接收数据的内存
-     * @param[in] length 接收数据的内存大小
-     * @param[out] from 发送端地址
-     * @param[in] flags 标志字
-     * @return
-     *      @retval >0 接收到对应大小的数据
-     *      @retval =0 socket被关闭
-     *      @retval <0 socket出错
-     */
-    virtual int recvFrom(void* buffer, size_t length, Address::ptr from, int flags = 0);
-
-    /**
-     * @brief 接受数据
-     * @param[out] buffers 接收数据的内存(iovec数组)
-     * @param[in] length 接收数据的内存大小(iovec数组长度)
-     * @param[out] from 发送端地址
-     * @param[in] flags 标志字
-     * @return
-     *      @retval >0 接收到对应大小的数据
-     *      @retval =0 socket被关闭
-     *      @retval <0 socket出错
-     */
-    virtual int recvFrom(iovec* buffers, size_t length, Address::ptr from, int flags = 0);
 
     /**
      * @brief 获取远端地址
@@ -401,18 +286,8 @@ public:
 
     SSLSocket(int family, int type, int protocol = 0);
     virtual Socket::ptr accept() override;
-    virtual bool bind(const Address::ptr addr) override;
-    virtual bool connect(const Address::ptr addr, uint64_t timeout_ms = -1) override;
-    virtual bool listen(int backlog = SOMAXCONN) override;
-    virtual bool close() override;
     virtual int send(const void* buffer, size_t length, int flags = 0) override;
-    virtual int send(const iovec* buffers, size_t length, int flags = 0) override;
-    virtual int sendTo(const void* buffer, size_t length, const Address::ptr to, int flags = 0) override;
-    virtual int sendTo(const iovec* buffers, size_t length, const Address::ptr to, int flags = 0) override;
     virtual int recv(void* buffer, size_t length, int flags = 0) override;
-    virtual int recv(iovec* buffers, size_t length, int flags = 0) override;
-    virtual int recvFrom(void* buffer, size_t length, Address::ptr from, int flags = 0) override;
-    virtual int recvFrom(iovec* buffers, size_t length, Address::ptr from, int flags = 0) override;
 
     bool loadCertificates(const std::string& cert_file, const std::string& key_file);
     virtual std::ostream& dump(std::ostream& os) const override;

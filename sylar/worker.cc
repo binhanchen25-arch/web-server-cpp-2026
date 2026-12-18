@@ -7,37 +7,6 @@ namespace sylar {
 static sylar::ConfigVar<std::map<std::string, std::map<std::string, std::string> > >::ptr g_worker_config
     = sylar::Config::Lookup("workers", std::map<std::string, std::map<std::string, std::string> >(), "worker config");
 
-WorkerGroup::WorkerGroup(uint32_t batch_size, sylar::Scheduler* s)
-    :m_batchSize(batch_size)
-    ,m_finish(false)
-    ,m_scheduler(s)
-    ,m_sem(batch_size) {
-}
-
-WorkerGroup::~WorkerGroup() {
-    waitAll();
-}
-
-void WorkerGroup::schedule(std::function<void()> cb, int thread) {
-    m_sem.wait();
-    m_scheduler->schedule(std::bind(&WorkerGroup::doWork
-                          ,shared_from_this(), cb), thread);
-}
-
-void WorkerGroup::doWork(std::function<void()> cb) {
-    cb();
-    m_sem.notify();
-}
-
-void WorkerGroup::waitAll() {
-    if(!m_finish) {
-        m_finish = true;
-        for(uint32_t i = 0; i < m_batchSize; ++i) {
-            m_sem.wait();
-        }
-    }
-}
-
 WorkerManager::WorkerManager()
     :m_stop(false) {
 }

@@ -1,5 +1,6 @@
 #include "http_session.h"
 #include "http_parser.h"
+#include <cstring>
 
 namespace sylar {
 namespace http {

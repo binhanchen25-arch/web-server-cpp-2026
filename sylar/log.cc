@@ -7,7 +7,6 @@
 #include "config.h"
 #include "util.h"
 #include "macro.h"
-#include "env.h"
 
 namespace sylar {
 
@@ -732,11 +731,7 @@ struct LogIniter {
                     if(a.type == 1) {
                         ap.reset(new FileLogAppender(a.file));
                     } else if(a.type == 2) {
-                        if(!sylar::EnvMgr::GetInstance()->has("d")) {
-                            ap.reset(new StdoutLogAppender);
-                        } else {
-                            continue;
-                        }
+                        ap.reset(new StdoutLogAppender);
                     }
                     ap->setLevel(a.level);
                     if(!a.formatter.empty()) {

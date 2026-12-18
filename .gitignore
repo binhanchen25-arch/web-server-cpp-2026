@@ -9,9 +9,6 @@ ltmain.sh
 .dirstamp
 .libs
 *.lo
-*.pb.h
-*.pb.cc
-*.rl.cc
 aclocal.m4
 autom4te.cache
 config.h.in
@@ -28,3 +25,9 @@ stamp-h1
 *.pc
 depcomp
 *.xcodeproj
+
+/build/
+/lib/
+/bin/sylar
+/bin/my_http_server
+/bin/test_*

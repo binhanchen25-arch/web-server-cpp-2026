@@ -1,6 +1,7 @@
 #include "address.h"
 #include "log.h"
 #include <sstream>
+#include <cstring>
 #include <netdb.h>
 #include <ifaddrs.h>
 #include <stddef.h>
@@ -464,67 +465,6 @@ uint32_t IPv6Address::getPort() const {
 
 void IPv6Address::setPort(uint16_t v) {
     m_addr.sin6_port = byteswapOnLittleEndian(v);
-}
-
-static const size_t MAX_PATH_LEN = sizeof(((sockaddr_un*)0)->sun_path) - 1;
-
-UnixAddress::UnixAddress() {
-    memset(&m_addr, 0, sizeof(m_addr));
-    m_addr.sun_family = AF_UNIX;
-    m_length = offsetof(sockaddr_un, sun_path) + MAX_PATH_LEN;
-}
-
-UnixAddress::UnixAddress(const std::string& path) {
-    memset(&m_addr, 0, sizeof(m_addr));
-    m_addr.sun_family = AF_UNIX;
-    m_length = path.size() + 1;
-
-    if(!path.empty() && path[0] == '\0') {
-        --m_length;
-    }
-
-    if(m_length > sizeof(m_addr.sun_path)) {
-        throw std::logic_error("path too long");
-    }
-    memcpy(m_addr.sun_path, path.c_str(), m_length);
-    m_length += offsetof(sockaddr_un, sun_path);
-}
-
-void UnixAddress::setAddrLen(uint32_t v) {
-    m_length = v;
-}
-
-sockaddr* UnixAddress::getAddr() {
-    return (sockaddr*)&m_addr;
-}
-
-const sockaddr* UnixAddress::getAddr() const {
-    return (sockaddr*)&m_addr;
-}
-
-socklen_t UnixAddress::getAddrLen() const {
-    return m_length;
-}
-
-std::string UnixAddress::getPath() const {
-    std::stringstream ss;
-    if(m_length > offsetof(sockaddr_un, sun_path)
-            && m_addr.sun_path[0] == '\0') {
-        ss << "\\0" << std::string(m_addr.sun_path + 1,
-                m_length - offsetof(sockaddr_un, sun_path) - 1);
-    } else {
-        ss << m_addr.sun_path;
-    }
-    return ss.str();
-}
-
-std::ostream& UnixAddress::insert(std::ostream& os) const {
-    if(m_length > offsetof(sockaddr_un, sun_path)
-            && m_addr.sun_path[0] == '\0') {
-        return os << "\\0" << std::string(m_addr.sun_path + 1,
-                m_length - offsetof(sockaddr_un, sun_path) - 1);
-    }
-    return os << m_addr.sun_path;
 }
 
 UnknownAddress::UnknownAddress(int family) {

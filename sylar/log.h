@@ -15,6 +15,7 @@
 #include <list>
 #include <sstream>
 #include <fstream>
+#include <iostream>
 #include <vector>
 #include <stdarg.h>
 #include <map>

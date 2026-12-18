@@ -1,6 +1,6 @@
 /**
  * @file address.h
- * @brief 网络地址的封装(IPv4,IPv6,Unix)
+ * @brief 网络地址的封装(IPv4,IPv6)
  * @author sylar.yin
  * @email 564628276@qq.com
  * @date 2019-06-05
@@ -13,7 +13,6 @@
 #include <string>
 #include <sys/types.h>
 #include <sys/socket.h>
-#include <sys/un.h>
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <iostream>
@@ -43,38 +42,38 @@ public:
      * @brief 通过host地址返回对应条件的所有Address
      * @param[out] result 保存满足条件的Address
      * @param[in] host 域名,服务器名等.举例: www.sylar.top[:80] (方括号为可选内容)
-     * @param[in] family 协议族(AF_INT, AF_INT6, AF_UNIX)
-     * @param[in] type socketl类型SOCK_STREAM、SOCK_DGRAM 等
-     * @param[in] protocol 协议,IPPROTO_TCP、IPPROTO_UDP 等
+     * @param[in] family 协议族(AF_INET, AF_INET6, AF_UNSPEC)
+     * @param[in] type Socket类型，默认为SOCK_STREAM
+     * @param[in] protocol 协议，默认为IPPROTO_TCP
      * @return 返回是否转换成功
      */
     static bool Lookup(std::vector<Address::ptr>& result, const std::string& host,
-            int family = AF_INET, int type = 0, int protocol = 0);
+            int family = AF_INET, int type = SOCK_STREAM, int protocol = IPPROTO_TCP);
     /**
      * @brief 通过host地址返回对应条件的任意Address
      * @param[in] host 域名,服务器名等.举例: www.sylar.top[:80] (方括号为可选内容)
-     * @param[in] family 协议族(AF_INT, AF_INT6, AF_UNIX)
-     * @param[in] type socketl类型SOCK_STREAM、SOCK_DGRAM 等
-     * @param[in] protocol 协议,IPPROTO_TCP、IPPROTO_UDP 等
+     * @param[in] family 协议族(AF_INET, AF_INET6, AF_UNSPEC)
+     * @param[in] type Socket类型，默认为SOCK_STREAM
+     * @param[in] protocol 协议，默认为IPPROTO_TCP
      * @return 返回满足条件的任意Address,失败返回nullptr
      */
     static Address::ptr LookupAny(const std::string& host,
-            int family = AF_INET, int type = 0, int protocol = 0);
+            int family = AF_INET, int type = SOCK_STREAM, int protocol = IPPROTO_TCP);
     /**
      * @brief 通过host地址返回对应条件的任意IPAddress
      * @param[in] host 域名,服务器名等.举例: www.sylar.top[:80] (方括号为可选内容)
-     * @param[in] family 协议族(AF_INT, AF_INT6, AF_UNIX)
-     * @param[in] type socketl类型SOCK_STREAM、SOCK_DGRAM 等
-     * @param[in] protocol 协议,IPPROTO_TCP、IPPROTO_UDP 等
+     * @param[in] family 协议族(AF_INET, AF_INET6, AF_UNSPEC)
+     * @param[in] type Socket类型，默认为SOCK_STREAM
+     * @param[in] protocol 协议，默认为IPPROTO_TCP
      * @return 返回满足条件的任意IPAddress,失败返回nullptr
      */
     static std::shared_ptr<IPAddress> LookupAnyIPAddress(const std::string& host,
-            int family = AF_INET, int type = 0, int protocol = 0);
+            int family = AF_INET, int type = SOCK_STREAM, int protocol = IPPROTO_TCP);
 
     /**
      * @brief 返回本机所有网卡的<网卡名, 地址, 子网掩码位数>
      * @param[out] result 保存本机所有地址
-     * @param[in] family 协议族(AF_INT, AF_INT6, AF_UNIX)
+     * @param[in] family 协议族(AF_INET, AF_INET6, AF_UNSPEC)
      * @return 是否获取成功
      */
     static bool GetInterfaceAddresses(std::multimap<std::string
@@ -84,7 +83,7 @@ public:
      * @brief 获取指定网卡的地址和子网掩码位数
      * @param[out] result 保存指定网卡所有地址
      * @param[in] iface 网卡名称
-     * @param[in] family 协议族(AF_INT, AF_INT6, AF_UNIX)
+     * @param[in] family 协议族(AF_INET, AF_INET6, AF_UNSPEC)
      * @return 是否获取成功
      */
     static bool GetInterfaceAddresses(std::vector<std::pair<Address::ptr, uint32_t> >&result
@@ -272,35 +271,6 @@ public:
     void setPort(uint16_t v) override;
 private:
     sockaddr_in6 m_addr;
-};
-
-/**
- * @brief UnixSocket地址
- */
-class UnixAddress : public Address {
-public:
-    typedef std::shared_ptr<UnixAddress> ptr;
-
-    /**
-     * @brief 无参构造函数
-     */
-    UnixAddress();
-
-    /**
-     * @brief 通过路径构造UnixAddress
-     * @param[in] path UnixSocket路径(长度小于UNIX_PATH_MAX)
-     */
-    UnixAddress(const std::string& path);
-
-    const sockaddr* getAddr() const override;
-    sockaddr* getAddr() override;
-    socklen_t getAddrLen() const override;
-    void setAddrLen(uint32_t v);
-    std::string getPath() const;
-    std::ostream& insert(std::ostream& os) const override;
-private:
-    sockaddr_un m_addr;
-    socklen_t m_length;
 };
 
 /**

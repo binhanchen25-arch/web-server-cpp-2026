@@ -3,8 +3,7 @@
 #include "fd_manager.h"
 #include "log.h"
 #include "macro.h"
-#include "hook.h"
-#include <limits.h>
+#include <cstring>
 
 namespace sylar {
 
@@ -15,45 +14,13 @@ Socket::ptr Socket::CreateTCP(sylar::Address::ptr address) {
     return sock;
 }
 
-Socket::ptr Socket::CreateUDP(sylar::Address::ptr address) {
-    Socket::ptr sock(new Socket(address->getFamily(), UDP, 0));
-    sock->newSock();
-    sock->m_isConnected = true;
-    return sock;
-}
-
 Socket::ptr Socket::CreateTCPSocket() {
     Socket::ptr sock(new Socket(IPv4, TCP, 0));
     return sock;
 }
 
-Socket::ptr Socket::CreateUDPSocket() {
-    Socket::ptr sock(new Socket(IPv4, UDP, 0));
-    sock->newSock();
-    sock->m_isConnected = true;
-    return sock;
-}
-
 Socket::ptr Socket::CreateTCPSocket6() {
     Socket::ptr sock(new Socket(IPv6, TCP, 0));
-    return sock;
-}
-
-Socket::ptr Socket::CreateUDPSocket6() {
-    Socket::ptr sock(new Socket(IPv6, UDP, 0));
-    sock->newSock();
-    sock->m_isConnected = true;
-    return sock;
-}
-
-Socket::ptr Socket::CreateUnixTCPSocket() {
-    Socket::ptr sock(new Socket(UNIX, TCP, 0));
-    return sock;
-}
-
-Socket::ptr Socket::CreateUnixUDPSocket() {
-    Socket::ptr sock(new Socket(UNIX, UDP, 0));
-    sock->newSock();
     return sock;
 }
 
@@ -159,68 +126,11 @@ bool Socket::bind(const Address::ptr addr) {
         return false;
     }
 
-    UnixAddress::ptr uaddr = std::dynamic_pointer_cast<UnixAddress>(addr);
-    if(uaddr) {
-        Socket::ptr sock = Socket::CreateUnixTCPSocket();
-        if(sock->connect(uaddr)) {
-            return false;
-        } else {
-            sylar::FSUtil::Unlink(uaddr->getPath(), true);
-        }
-    }
-
     if(::bind(m_sock, addr->getAddr(), addr->getAddrLen())) {
         SYLAR_LOG_ERROR(g_logger) << "bind error errrno=" << errno
             << " errstr=" << strerror(errno);
         return false;
     }
-    getLocalAddress();
-    return true;
-}
-
-bool Socket::reconnect(uint64_t timeout_ms) {
-    if(!m_remoteAddress) {
-        SYLAR_LOG_ERROR(g_logger) << "reconnect m_remoteAddress is null";
-        return false;
-    }
-    m_localAddress.reset();
-    return connect(m_remoteAddress, timeout_ms);
-}
-
-bool Socket::connect(const Address::ptr addr, uint64_t timeout_ms) {
-    m_remoteAddress = addr;
-    if(!isValid()) {
-        newSock();
-        if(SYLAR_UNLIKELY(!isValid())) {
-            return false;
-        }
-    }
-
-    if(SYLAR_UNLIKELY(addr->getFamily() != m_family)) {
-        SYLAR_LOG_ERROR(g_logger) << "connect sock.family("
-            << m_family << ") addr.family(" << addr->getFamily()
-            << ") not equal, addr=" << addr->toString();
-        return false;
-    }
-
-    if(timeout_ms == (uint64_t)-1) {
-        if(::connect(m_sock, addr->getAddr(), addr->getAddrLen())) {
-            SYLAR_LOG_ERROR(g_logger) << "sock=" << m_sock << " connect(" << addr->toString()
-                << ") error errno=" << errno << " errstr=" << strerror(errno);
-            close();
-            return false;
-        }
-    } else {
-        if(::connect_with_timeout(m_sock, addr->getAddr(), addr->getAddrLen(), timeout_ms)) {
-            SYLAR_LOG_ERROR(g_logger) << "sock=" << m_sock << " connect(" << addr->toString()
-                << ") timeout=" << timeout_ms << " error errno="
-                << errno << " errstr=" << strerror(errno);
-            close();
-            return false;
-        }
-    }
-    m_isConnected = true;
-    getRemoteAddress();
     getLocalAddress();
     return true;
 }
@@ -257,72 +167,9 @@ int Socket::send(const void* buffer, size_t length, int flags) {
     return -1;
 }
 
-int Socket::send(const iovec* buffers, size_t length, int flags) {
-    if(isConnected()) {
-        msghdr msg;
-        memset(&msg, 0, sizeof(msg));
-        msg.msg_iov = (iovec*)buffers;
-        msg.msg_iovlen = length;
-        return ::sendmsg(m_sock, &msg, flags);
-    }
-    return -1;
-}
-
-int Socket::sendTo(const void* buffer, size_t length, const Address::ptr to, int flags) {
-    if(isConnected() || (m_type == UDP && isValid())) {
-        return ::sendto(m_sock, buffer, length, flags, to->getAddr(), to->getAddrLen());
-    }
-    return -1;
-}
-
-int Socket::sendTo(const iovec* buffers, size_t length, const Address::ptr to, int flags) {
-    if(isConnected() || (m_type == UDP && isValid())) {
-        msghdr msg;
-        memset(&msg, 0, sizeof(msg));
-        msg.msg_iov = (iovec*)buffers;
-        msg.msg_iovlen = length;
-        msg.msg_name = to->getAddr();
-        msg.msg_namelen = to->getAddrLen();
-        return ::sendmsg(m_sock, &msg, flags);
-    }
-    return -1;
-}
-
 int Socket::recv(void* buffer, size_t length, int flags) {
     if(isConnected()) {
         return ::recv(m_sock, buffer, length, flags);
-    }
-    return -1;
-}
-
-int Socket::recv(iovec* buffers, size_t length, int flags) {
-    if(isConnected()) {
-        msghdr msg;
-        memset(&msg, 0, sizeof(msg));
-        msg.msg_iov = (iovec*)buffers;
-        msg.msg_iovlen = length;
-        return ::recvmsg(m_sock, &msg, flags);
-    }
-    return -1;
-}
-
-int Socket::recvFrom(void* buffer, size_t length, Address::ptr from, int flags) {
-    if(isConnected() || (m_type == UDP && isValid())) {
-        socklen_t len = from->getAddrLen();
-        return ::recvfrom(m_sock, buffer, length, flags, from->getAddr(), &len);
-    }
-    return -1;
-}
-
-int Socket::recvFrom(iovec* buffers, size_t length, Address::ptr from, int flags) {
-    if(isConnected() || (m_type == UDP && isValid())) {
-        msghdr msg;
-        memset(&msg, 0, sizeof(msg));
-        msg.msg_iov = (iovec*)buffers;
-        msg.msg_iovlen = length;
-        msg.msg_name = from->getAddr();
-        msg.msg_namelen = from->getAddrLen();
-        return ::recvmsg(m_sock, &msg, flags);
     }
     return -1;
 }
@@ -340,9 +187,6 @@ Address::ptr Socket::getRemoteAddress() {
         case AF_INET6:
             result.reset(new IPv6Address());
             break;
-        case AF_UNIX:
-            result.reset(new UnixAddress());
-            break;
         default:
             result.reset(new UnknownAddress(m_family));
             break;
@@ -352,10 +196,6 @@ Address::ptr Socket::getRemoteAddress() {
         //SYLAR_LOG_ERROR(g_logger) << "getpeername error sock=" << m_sock
         //    << " errno=" << errno << " errstr=" << strerror(errno);
         return Address::ptr(new UnknownAddress(m_family));
-    }
-    if(m_family == AF_UNIX) {
-        UnixAddress::ptr addr = std::dynamic_pointer_cast<UnixAddress>(result);
-        addr->setAddrLen(addrlen);
     }
     m_remoteAddress = result;
     return m_remoteAddress;
@@ -374,9 +214,6 @@ Address::ptr Socket::getLocalAddress() {
         case AF_INET6:
             result.reset(new IPv6Address());
             break;
-        case AF_UNIX:
-            result.reset(new UnixAddress());
-            break;
         default:
             result.reset(new UnknownAddress(m_family));
             break;
@@ -386,10 +223,6 @@ Address::ptr Socket::getLocalAddress() {
         SYLAR_LOG_ERROR(g_logger) << "getsockname error sock=" << m_sock
             << " errno=" << errno << " errstr=" << strerror(errno);
         return Address::ptr(new UnknownAddress(m_family));
-    }
-    if(m_family == AF_UNIX) {
-        UnixAddress::ptr addr = std::dynamic_pointer_cast<UnixAddress>(result);
-        addr->setAddrLen(addrlen);
     }
     m_localAddress = result;
     return m_localAddress;
@@ -498,29 +331,6 @@ Socket::ptr SSLSocket::accept() {
     return nullptr;
 }
 
-bool SSLSocket::bind(const Address::ptr addr) {
-    return Socket::bind(addr);
-}
-
-bool SSLSocket::connect(const Address::ptr addr, uint64_t timeout_ms) {
-    bool v = Socket::connect(addr, timeout_ms);
-    if(v) {
-        m_ctx.reset(SSL_CTX_new(SSLv23_client_method()), SSL_CTX_free);
-        m_ssl.reset(SSL_new(m_ctx.get()),  SSL_free);
-        SSL_set_fd(m_ssl.get(), m_sock);
-        v = (SSL_connect(m_ssl.get()) == 1);
-    }
-    return v;
-}
-
-bool SSLSocket::listen(int backlog) {
-    return Socket::listen(backlog);
-}
-
-bool SSLSocket::close() {
-    return Socket::close();
-}
-
 int SSLSocket::send(const void* buffer, size_t length, int flags) {
     if(m_ssl) {
         return SSL_write(m_ssl.get(), buffer, length);
@@ -528,66 +338,10 @@ int SSLSocket::send(const void* buffer, size_t length, int flags) {
     return -1;
 }
 
-int SSLSocket::send(const iovec* buffers, size_t length, int flags) {
-    if(!m_ssl) {
-        return -1;
-    }
-    int total = 0;
-    for(size_t i = 0; i < length; ++i) {
-        int tmp = SSL_write(m_ssl.get(), buffers[i].iov_base, buffers[i].iov_len);
-        if(tmp <= 0) {
-            return tmp;
-        }
-        total += tmp;
-        if(tmp != (int)buffers[i].iov_len) {
-            break;
-        }
-    }
-    return total;
-}
-
-int SSLSocket::sendTo(const void* buffer, size_t length, const Address::ptr to, int flags) {
-    SYLAR_ASSERT(false);
-    return -1;
-}
-
-int SSLSocket::sendTo(const iovec* buffers, size_t length, const Address::ptr to, int flags) {
-    SYLAR_ASSERT(false);
-    return -1;
-}
-
 int SSLSocket::recv(void* buffer, size_t length, int flags) {
     if(m_ssl) {
         return SSL_read(m_ssl.get(), buffer, length);
     }
-    return -1;
-}
-
-int SSLSocket::recv(iovec* buffers, size_t length, int flags) {
-    if(!m_ssl) {
-        return -1;
-    }
-    int total = 0;
-    for(size_t i = 0; i < length; ++i) {
-        int tmp = SSL_read(m_ssl.get(), buffers[i].iov_base, buffers[i].iov_len);
-        if(tmp <= 0) {
-            return tmp;
-        }
-        total += tmp;
-        if(tmp != (int)buffers[i].iov_len) {
-            break;
-        }
-    }
-    return total;
-}
-
-int SSLSocket::recvFrom(void* buffer, size_t length, Address::ptr from, int flags) {
-    SYLAR_ASSERT(false);
-    return -1;
-}
-
-int SSLSocket::recvFrom(iovec* buffers, size_t length, Address::ptr from, int flags) {
-    SYLAR_ASSERT(false);
     return -1;
 }
 

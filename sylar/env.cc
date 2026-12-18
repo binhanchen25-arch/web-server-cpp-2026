@@ -5,7 +5,6 @@
 #include <iomanip>
 #include <unistd.h>
 #include <stdlib.h>
-#include "config.h"
 
 namespace sylar {
 
@@ -30,7 +29,6 @@ bool Env::init(int argc, char** argv) {
     m_cwd = m_exe.substr(0, pos) + "/";
 
     m_program = argc > 0 && argv[0] ? argv[0] : "";
-    // -config /path/to/config -file xxxx -d
     const char* now_key = nullptr;
     for(int i = 1; i < argc; ++i) {
         if(argv[i][0] == '-') {
@@ -129,18 +127,6 @@ std::string Env::getAbsolutePath(const std::string& path) const {
         return path;
     }
     return m_cwd + path;
-}
-
-std::string Env::getAbsoluteWorkPath(const std::string& path) const {
-    if(path.empty()) {
-        return "/";
-    }
-    if(path[0] == '/') {
-        return path;
-    }
-    static sylar::ConfigVar<std::string>::ptr g_server_work_path =
-        sylar::Config::Lookup<std::string>("server.work_path");
-    return g_server_work_path->getValue() + "/" + path;
 }
 
 std::string Env::getConfigPath() {

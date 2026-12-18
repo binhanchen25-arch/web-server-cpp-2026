@@ -114,10 +114,6 @@ void TcpServer::stop() {
     });
 }
 
-void TcpServer::handleClient(Socket::ptr client) {
-    SYLAR_LOG_INFO(g_logger) << "handleClient: " << *client;
-}
-
 bool TcpServer::loadCertificates(const std::string& cert_file, const std::string& key_file) {
     for(auto& i : m_socks) {
         auto ssl_socket = std::dynamic_pointer_cast<SSLSocket>(i);
