@@ -1,6 +1,6 @@
 # Web Server C++ 2026
 
-基于 [Sylar](https://github.com/sylar-yin/sylar) 的 Linux HTTP 服务端。它接收浏览器发来的 HTTP/1.0 和 HTTP/1.1 请求，通过 Servlet 匹配路径并返回响应，支持长连接、查询参数、表单、Cookie 和可选的 HTTPS。
+这是一个面向 Linux 的 C++ HTTP 服务端。它接收浏览器发来的 HTTP/1.0 和 HTTP/1.1 请求，通过 Servlet 匹配路径并返回响应，支持长连接、查询参数、表单、Cookie 和可选的 HTTPS。
 
 ## 构建
 
