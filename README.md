@@ -1,6 +1,6 @@
 # Web Server C++ 2026
 
-基于 [Sylar](https://github.com/sylar-yin/sylar) 的 Linux C++ 网络服务框架。项目包含协程和线程调度、基于 epoll 的 I/O 管理、Socket 封装，以及 HTTP/1.1 和 WebSocket 的客户端与服务端实现。
+基于 Linux C++ 网络服务框架。项目包含协程和线程调度、基于 epoll 的 I/O 管理、Socket 封装，以及 HTTP/1.1 和 WebSocket 的客户端与服务端实现。
 
 ## 构建
 
