@@ -1,17 +1,17 @@
-.PHONY: all test clean
+.PHONY: xx
 
-all:
-	cmake -S . -B build
-	cmake --build build
-
-test:
-	cmake -S . -B build -DBUILD_TEST=ON
-	cmake --build build
-	cd build && ctest --output-on-failure
-
-clean:
-	cmake --build build --target clean
+"":
+	if [ -d "build" ]; then \
+		cd build && make -j4; \
+	else \
+		mkdir build; \
+		cd build && cmake -DCMAKE_CXX_COMPILER:FILEPATH=$(shell which g++) -DCMAKE_C_COMPILER:FILEPATH=$(shell which gcc) ..; \
+	fi
 
 %:
-	cmake -S . -B build
-	cmake --build build --target $@
+	if [ -d "build" ]; then \
+		cd build && make $@; \
+	else \
+		mkdir build; \
+		cd build && cmake -DCMAKE_CXX_COMPILER:FILEPATH=$(shell which g++) -DCMAKE_C_COMPILER:FILEPATH=$(shell which gcc) $@ ..; \
+	fi

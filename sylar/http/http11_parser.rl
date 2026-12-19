@@ -38,6 +38,7 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
+//#include <dbg.h>
 
 #define LEN(AT, FPC) (FPC - buffer - parser->AT)
 #define MARK(M,FPC) (parser->M = (FPC) - buffer)
@@ -97,12 +98,28 @@
   }
 
   action done {
-    parser->body_start = fpc - buffer + 1;
-    if(parser->header_done != NULL) {
-      parser->header_done(parser->data, fpc + 1, pe - fpc - 1);
-    }
+      if(parser->xml_sent || parser->json_sent) {
+        parser->body_start = PTR_TO(mark) - buffer;
+        // +1 includes the \0
+        parser->content_len = fpc - buffer - parser->body_start + 1;
+      } else {
+        parser->body_start = fpc - buffer + 1;
+
+        if(parser->header_done != NULL) {
+          parser->header_done(parser->data, fpc + 1, pe - fpc - 1);
+        }
+      }
     fbreak;
   }
+
+  action xml {
+      parser->xml_sent = 1;
+  }
+
+  action json {
+      parser->json_sent = 1;
+  }
+
 
 #### HTTP PROTOCOL GRAMMAR
   CRLF = ( "\r\n" | "\n" ) ;
@@ -112,10 +129,13 @@
   more_delims   = ( "{" | "}" | "^" ) when { parser->uri_relaxed } ;
   sub_delims    = ( "!" | "$" | "&" | "'" | "(" | ")" | "*"
                   | "+" | "," | ";" | "=" | more_delims ) ;
+  gen_delims    = ( ":" | "/" | "?" | "#" | "[" | "]" | "@" ) ;
+  reserved      = ( gen_delims | sub_delims ) ;
   unreserved    = ( alpha | digit | "-" | "." | "_" | "~" ) ;
 
   pct_encoded   = ( "%" xdigit xdigit ) ;
 
+# pchar         = ( unreserved | pct_encoded | sub_delims | ":" | "@" ) ;
 # add (any -- ascii) support chinese
   pchar         = ( (any -- ascii) | unreserved | pct_encoded | sub_delims | ":" | "@" ) ;
 
@@ -128,11 +148,18 @@
   segment_nz    = ( pchar+ ) ;
   segment       = ( pchar* ) ;
 
-  path_empty    = "" ;
+  path_empty    = ( pchar{0} ) ;
   path_rootless = ( segment_nz ( "/" segment )* ) ;
   path_noscheme = ( segment_nz_nc ( "/" segment )* ) ;
   path_absolute = ( "/" ( segment_nz ( "/" segment )* )? ) ;
   path_abempty  = ( ( "/" segment )* ) ;
+
+  path          = ( path_abempty    # begins with "/" or is empty
+                  | path_absolute   # begins with "/" but not "//"
+                  | path_noscheme   # begins with a non-colon segment
+                  | path_rootless   # begins with a segment
+                  | path_empty      # zero characters
+                  ) ;
 
   reg_name      = ( unreserved | pct_encoded | sub_delims )* ;
 
@@ -175,11 +202,14 @@
                   | path_empty
                   ) ;
 
+
   hier_part     = ( "//" authority path_abempty
                   | path_absolute
                   | path_rootless
                   | path_empty
                   ) ;
+
+  absolute_URI  = ( scheme ":" hier_part ( "?" query )? ) ;
 
   relative_ref  = ( (relative_part %request_path ( "?" %start_query query )?) >mark %request_uri ( "#" fragment )? ) ;
   URI           = ( scheme ":" (hier_part  %request_path ( "?" %start_query query )?) >mark %request_uri ( "#" fragment )? ) ;
@@ -212,7 +242,17 @@
 
   Request = Request_Line ( message_header )* ( CRLF );
 
-  main := Request @done;
+  SocketJSONStart = ("@" relative_part);
+  SocketJSONData = "{" any* "}" :>> "\0";
+
+  SocketXMLData = ("<" [a-z0-9A-Z\-.]+) >mark %request_path ("/" | space | ">") any* ">" :>> "\0";
+
+  SocketJSON = SocketJSONStart >mark %request_path " " SocketJSONData >mark @json;
+  SocketXML = SocketXMLData @xml;
+
+  SocketRequest = (SocketXML | SocketJSON);
+
+main := (Request | SocketRequest) @done;
 
 }%%
 
@@ -224,12 +264,13 @@ int http_parser_init(http_parser *parser) {
   %% write init;
   parser->cs = cs;
   parser->body_start = 0;
+  parser->content_len = 0;
   parser->mark = 0;
   parser->nread = 0;
   parser->field_len = 0;
   parser->field_start = 0;
-  parser->query_start = 0;
-  parser->uri_relaxed = 0;
+  parser->xml_sent = 0;
+  parser->json_sent = 0;
 
   return(1);
 }

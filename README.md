@@ -1,51 +1,33 @@
 # Web Server C++ 2026
 
-这是一个面向 Linux 的 C++ HTTP 服务端。它接收浏览器发来的 HTTP/1.0 和 HTTP/1.1 请求，通过 Servlet 匹配路径并返回响应，支持长连接、查询参数、表单、Cookie 和可选的 HTTPS。
+基于 Linux C++ 网络服务框架。项目包含协程和线程调度、基于 epoll 的 I/O 管理、Socket 封装，以及 HTTP/1.1 和 WebSocket 的客户端与服务端实现。
 
 ## 构建
 
-需要支持 C++11 的编译器、CMake 3.13 或更高版本、Ragel、Boost 头文件、yaml-cpp 和 OpenSSL。在 Debian 或 Ubuntu 上可用以下命令安装依赖并构建。
-
-```bash
-sudo apt install build-essential cmake ragel libboost-dev libyaml-cpp-dev libssl-dev
-cmake -S . -B build
-cmake --build build -j2
-```
-
-## 从浏览器访问示例
-
-```bash
-./bin/my_http_server
-```
-
-打开 [http://127.0.0.1:8020/hello](http://127.0.0.1:8020/hello) 可以看到 `Hello, Sylar!`。也可以在另一个终端执行以下命令查看响应头。
-
-```bash
-curl -i http://127.0.0.1:8020/hello
-```
-
-示例监听 `0.0.0.0:8020`。在 `samples/my_http_server.cc` 中调用 `addServlet` 注册精确路径，或调用 `addGlobServlet` 注册通配路径。根路径 `/` 和其他未注册的路径默认返回 404。
-
-## 使用配置启动服务
-
-```bash
-./bin/sylar -s
-```
-
-主程序在前台运行，默认读取 `bin/conf/` 中的 YAML 文件。可用 `-c` 指定配置目录，相对路径以可执行文件所在目录为准。
-
-- `server.yml` 默认监听 `0.0.0.0:8090` 和 `127.0.0.1:8091`。服务类型为 `http`。启用 HTTPS 时，在对应监听项中设置 `ssl: 1`，并用 `cert_file` 和 `key_file` 指定证书链和私钥文件。
-- `worker.yml` 设置接收连接和处理 HTTP 请求的线程数。
-- `log.yml` 设置日志级别和输出位置。
-
-可以在 `sylar/application.cc` 的 `Application::startServers()` 中为主程序注册路由。默认没有业务路由，访问时返回 404。`/hello` 仅在示例程序中注册。
-
-## 测试
+使用支持 C++11 的编译器、CMake、Ragel 和 Protocol Buffers 编译器。构建依赖包括 Boost、yaml-cpp、JsonCpp、OpenSSL、zlib、libevent、hiredis-vip、MySQL 客户端库、ZooKeeper、SQLite、TinyXML2 和 jemalloc。
 
 ```bash
 cmake -S . -B build -DBUILD_TEST=ON
-cmake --build build -j2
-(cd build && ctest --output-on-failure)
+cmake --build build --target my_http_server -j2
 ```
 
-测试覆盖监听地址解析、HTTP 请求解析、响应生成、路由匹配和长连接。服务端测试通过本地套接字对传输报文，无需占用 TCP 端口。
+## 运行 HTTP 示例
+
+```bash
+./bin/my_http_server
+curl -i http://127.0.0.1:8020/
+```
+
+示例监听 TCP 8020 端口。根路径没有注册处理器，默认返回 HTTP 404。可以在 `samples/my_http_server.cc` 中通过服务端的 Servlet 调度器注册路由。
+
+## 代码目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `sylar/` | 调度、网络、配置和日志等框架代码 |
+| `sylar/http/` | HTTP、WebSocket 和 Servlet 路由 |
+| `examples/`、`samples/` | TCP、UDP 和 HTTP 示例 |
+| `bin/conf/` | 完整服务的 YAML 配置示例 |
+| `tests/` | 各模块的独立测试程序 |
+
+

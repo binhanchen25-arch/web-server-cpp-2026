@@ -1,4 +1,5 @@
 #include "socket_stream.h"
+#include "sylar/util.h"
 
 namespace sylar {
 
@@ -24,11 +25,41 @@ int SocketStream::read(void* buffer, size_t length) {
     return m_socket->recv(buffer, length);
 }
 
+int SocketStream::read(ByteArray::ptr ba, size_t length) {
+    if(!isConnected()) {
+        return -1;
+    }
+    std::vector<iovec> iovs;
+    if(ba->getWriteBuffers(iovs, length) == 0) {
+        return 0;
+    }
+    int rt = m_socket->recv(iovs.data(), iovs.size());
+    if(rt > 0) {
+        ba->setPosition(ba->getPosition() + rt);
+    }
+    return rt;
+}
+
 int SocketStream::write(const void* buffer, size_t length) {
     if(!isConnected()) {
         return -1;
     }
     return m_socket->send(buffer, length);
+}
+
+int SocketStream::write(ByteArray::ptr ba, size_t length) {
+    if(!isConnected()) {
+        return -1;
+    }
+    std::vector<iovec> iovs;
+    if(ba->getReadBuffers(iovs, length) == 0) {
+        return 0;
+    }
+    int rt = m_socket->send(iovs.data(), iovs.size());
+    if(rt > 0) {
+        ba->setPosition(ba->getPosition() + rt);
+    }
+    return rt;
 }
 
 void SocketStream::close() {

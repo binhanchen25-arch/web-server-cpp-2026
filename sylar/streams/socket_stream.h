@@ -11,6 +11,8 @@
 
 #include "sylar/stream.h"
 #include "sylar/socket.h"
+#include "sylar/mutex.h"
+#include "sylar/iomanager.h"
 
 namespace sylar {
 
@@ -46,6 +48,17 @@ public:
     virtual int read(void* buffer, size_t length) override;
 
     /**
+     * @brief 读取数据
+     * @param[out] ba 接收数据的ByteArray
+     * @param[in] length 待接收数据的内存长度
+     * @return
+     *      @retval >0 返回实际接收到的数据长度
+     *      @retval =0 socket被远端关闭
+     *      @retval <0 socket错误
+     */
+    virtual int read(ByteArray::ptr ba, size_t length) override;
+
+    /**
      * @brief 写入数据
      * @param[in] buffer 待发送数据的内存
      * @param[in] length 待发送数据的内存长度
@@ -55,6 +68,17 @@ public:
      *      @retval <0 socket错误
      */
     virtual int write(const void* buffer, size_t length) override;
+
+    /**
+     * @brief 写入数据
+     * @param[in] ba 待发送数据的ByteArray
+     * @param[in] length 待发送数据的内存长度
+     * @return
+     *      @retval >0 返回实际接收到的数据长度
+     *      @retval =0 socket被远端关闭
+     *      @retval <0 socket错误
+     */
+    virtual int write(ByteArray::ptr ba, size_t length) override;
 
     /**
      * @brief 关闭socket
