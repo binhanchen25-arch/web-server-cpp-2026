@@ -76,23 +76,13 @@ set(LIB_SRC
     sylar/http/servlets/config_servlet.cc
     sylar/http/servlets/status_servlet.cc
     sylar/http/session_data.cc
-    sylar/http/ws_connection.cc
-    sylar/http/ws_session.cc
-    sylar/http/ws_server.cc
-    sylar/http/ws_servlet.cc
     sylar/hook.cc
     sylar/iomanager.cc
     sylar/library.cc
     sylar/log.cc
     sylar/module.cc
     sylar/mutex.cc
-    sylar/ns/name_server_module.cc
-    sylar/ns/ns_client.cc
-    sylar/ns/ns_protocol.cc
     sylar/protocol.cc
-    sylar/rock/rock_protocol.cc
-    sylar/rock/rock_server.cc
-    sylar/rock/rock_stream.cc
     sylar/scheduler.cc
     sylar/socket.cc
     sylar/stream.cc
@@ -116,13 +106,6 @@ set(LIB_SRC
 ragelmaker(sylar/http/http11_parser.rl LIB_SRC ${CMAKE_CURRENT_SOURCE_DIR}/sylar/http)
 ragelmaker(sylar/http/httpclient_parser.rl LIB_SRC ${CMAKE_CURRENT_SOURCE_DIR}/sylar/http)
 ragelmaker(sylar/uri.rl LIB_SRC ${CMAKE_CURRENT_SOURCE_DIR}/sylar)
-
-protobufmaker(sylar/ns/ns_protobuf.proto LIB_SRC ${CMAKE_CURRENT_SOURCE_DIR})
-#PROTOBUF_GENERATE_CPP(PB_SRCS PB_HDRS sylar/ns/ns_protobuf.proto)
-#message("****${PB_SRCS}***${PB_HDRS}****")
-#list(APPEND LIB_SRC ${PB_SRCS})
-#
-#message(STATUS ${LIB_SRC})
 
 add_library(sylar SHARED ${LIB_SRC})
 force_redefine_file_macro_for_sources(sylar)
@@ -168,6 +151,7 @@ sylar_add_executable(test_iomanager "tests/test_iomanager.cc" sylar "${LIBS}")
 sylar_add_executable(test_hook "tests/test_hook.cc" sylar "${LIBS}")
 sylar_add_executable(test_address "tests/test_address.cc" sylar "${LIBS}")
 sylar_add_executable(test_socket "tests/test_socket.cc" sylar "${LIBS}")
+sylar_add_executable(test_socket_stream "tests/test_socket_stream.cc" sylar "${LIBS}")
 sylar_add_executable(test_bytearray "tests/test_bytearray.cc" sylar "${LIBS}")
 sylar_add_executable(test_http "tests/test_http.cc" sylar "${LIBS}")
 sylar_add_executable(test_http_parser "tests/test_http_parser.cc" sylar "${LIBS}")
@@ -182,8 +166,6 @@ sylar_add_executable(echo_udp_client "examples/echo_udp_client.cc" sylar "${LIBS
 
 sylar_add_executable(test_daemon "tests/test_daemon.cc" sylar "${LIBS}")
 sylar_add_executable(test_env "tests/test_env.cc" sylar "${LIBS}")
-sylar_add_executable(test_ws_server "tests/test_ws_server.cc" sylar "${LIBS}")
-sylar_add_executable(test_ws_client "tests/test_ws_client.cc" sylar "${LIBS}")
 sylar_add_executable(test_application "tests/test_application.cc" sylar "${LIBS}")
 
 sylar_add_executable(test_http_connection "tests/test_http_connection.cc" sylar "${LIBS}")
@@ -195,13 +177,20 @@ sylar_add_executable(test_zlib_stream "tests/test_zlib_stream.cc" sylar "${LIBS}
 endif()
 sylar_add_executable(test_crypto "tests/test_crypto.cc" sylar "${LIBS}")
 sylar_add_executable(test_sqlite3 "tests/test_sqlite3.cc" sylar "${LIBS}")
-sylar_add_executable(test_rock "tests/test_rock.cc" sylar "${LIBS}")
 sylar_add_executable(test_email  "tests/test_email.cc" sylar "${LIBS}")
 sylar_add_executable(test_mysql "tests/test_mysql.cc" sylar "${LIBS}")
-sylar_add_executable(test_nameserver "tests/test_nameserver.cc" sylar "${LIBS}")
 sylar_add_executable(test_bitmap "tests/test_bitmap.cc" sylar "${LIBS}")
 sylar_add_executable(test_zkclient "tests/test_zookeeper.cc" sylar "${LIBS}")
 sylar_add_executable(test_service_discovery "tests/test_service_discovery.cc" sylar "${LIBS}")
+
+if(BUILD_TEST)
+    enable_testing()
+    foreach(test IN ITEMS test_address test_bytearray test_socket_stream
+                          test_http test_http_parser test_service_discovery)
+        add_test(NAME ${test} COMMAND ${test})
+        set_tests_properties(${test} PROPERTIES TIMEOUT 10)
+    endforeach()
+endif()
 
 set(ORM_SRCS
     sylar/orm/table.cc

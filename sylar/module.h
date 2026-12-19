@@ -4,7 +4,7 @@
 #include "sylar/stream.h"
 #include "sylar/singleton.h"
 #include "sylar/mutex.h"
-#include "sylar/rock/rock_stream.h"
+#include "sylar/protocol.h"
 #include <map>
 #include <unordered_map>
 
@@ -23,7 +23,6 @@ class Module {
 public:
     enum Type {
         MODULE = 0,
-        ROCK = 1,
     };
     typedef std::shared_ptr<Module> ptr;
     Module(const std::string& name
@@ -69,27 +68,6 @@ protected:
     std::string m_filename;
     std::string m_id;
     uint32_t m_type;
-};
-
-class RockModule : public Module {
-public:
-    typedef std::shared_ptr<RockModule> ptr;
-    RockModule(const std::string& name
-               ,const std::string& version
-               ,const std::string& filename);
-
-    virtual bool handleRockRequest(sylar::RockRequest::ptr request
-                        ,sylar::RockResponse::ptr response
-                        ,sylar::RockStream::ptr stream) = 0;
-    virtual bool handleRockNotify(sylar::RockNotify::ptr notify
-                        ,sylar::RockStream::ptr stream) = 0;
-
-    virtual bool handleRequest(sylar::Message::ptr req
-                               ,sylar::Message::ptr rsp
-                               ,sylar::Stream::ptr stream);
-    virtual bool handleNotify(sylar::Message::ptr notify
-                              ,sylar::Stream::ptr stream);
-
 };
 
 class ModuleManager {

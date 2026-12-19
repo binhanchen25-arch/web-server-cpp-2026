@@ -337,16 +337,6 @@ public:
     void setClose(bool v) { m_close = v;}
 
     /**
-     * @brief 是否websocket
-     */
-    bool isWebsocket() const { return m_websocket;}
-
-    /**
-     * @brief 设置是否websocket
-     */
-    void setWebsocket(bool v) { m_websocket = v;}
-
-    /**
      * @brief 设置HTTP请求的头部MAP
      * @param[in] v map
      */
@@ -558,8 +548,6 @@ private:
     uint8_t m_version;
     /// 是否自动关闭
     bool m_close;
-    /// 是否为websocket
-    bool m_websocket;
 
     uint8_t m_parserParamFlag;
     /// 请求路径
@@ -664,16 +652,6 @@ public:
     void setClose(bool v) { m_close = v;}
 
     /**
-     * @brief 是否websocket
-     */
-    bool isWebsocket() const { return m_websocket;}
-
-    /**
-     * @brief 设置是否websocket
-     */
-    void setWebsocket(bool v) { m_websocket = v;}
-
-    /**
      * @brief 获取响应头部参数
      * @param[in] key 关键字
      * @param[in] def 默认值
@@ -742,8 +720,6 @@ private:
     uint8_t m_version;
     /// 是否自动关闭
     bool m_close;
-    /// 是否为websocket
-    bool m_websocket;
     /// 响应消息体
     std::string m_body;
     /// 响应原因

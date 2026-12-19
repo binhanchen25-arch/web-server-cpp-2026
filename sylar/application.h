@@ -3,7 +3,6 @@
 
 #include "sylar/http/http_server.h"
 #include "sylar/streams/service_discovery.h"
-#include "sylar/rock/rock_stream.h"
 
 namespace sylar {
 
@@ -19,7 +18,6 @@ public:
     void listAllServer(std::map<std::string, std::vector<TcpServer::ptr> >& servers);
 
     ZKServiceDiscovery::ptr getServiceDiscovery() const { return m_serviceDiscovery;}
-    RockSDLoadBalance::ptr getRockSDLoadBalance() const { return m_rockSDLoadBalance;}
 private:
     int main(int argc, char** argv);
     int run_fiber();
@@ -33,7 +31,6 @@ private:
     static Application* s_instance;
 
     ZKServiceDiscovery::ptr m_serviceDiscovery;
-    RockSDLoadBalance::ptr m_rockSDLoadBalance;
 };
 
 }

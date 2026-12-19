@@ -27,7 +27,7 @@ struct TcpServerConf {
     int timeout = 1000 * 2 * 60;
     int ssl = 0;
     std::string id;
-    /// 服务器类型，http, ws, rock
+    /// 服务器类型，默认 http
     std::string type = "http";
     std::string name;
     std::string cert_file;

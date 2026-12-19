@@ -110,28 +110,6 @@ std::string Module::statusString() {
     return ss.str();
 }
 
-RockModule::RockModule(const std::string& name
-                       ,const std::string& version
-                       ,const std::string& filename)
-    :Module(name, version, filename, ROCK) {
-}
-
-bool RockModule::handleRequest(sylar::Message::ptr req
-                               ,sylar::Message::ptr rsp
-                               ,sylar::Stream::ptr stream) {
-    auto rock_req = std::dynamic_pointer_cast<sylar::RockRequest>(req);
-    auto rock_rsp = std::dynamic_pointer_cast<sylar::RockResponse>(rsp);
-    auto rock_stream = std::dynamic_pointer_cast<sylar::RockStream>(stream);
-    return handleRockRequest(rock_req, rock_rsp, rock_stream);
-}
-
-bool RockModule::handleNotify(sylar::Message::ptr notify
-                              ,sylar::Stream::ptr stream) {
-    auto rock_nty = std::dynamic_pointer_cast<sylar::RockNotify>(notify);
-    auto rock_stream = std::dynamic_pointer_cast<sylar::RockStream>(stream);
-    return handleRockNotify(rock_nty, rock_stream);
-}
-
 ModuleManager::ModuleManager() {
 }
 

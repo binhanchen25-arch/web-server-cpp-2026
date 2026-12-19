@@ -9,11 +9,7 @@
 #include "sylar/env.h"
 #include "sylar/log.h"
 #include "sylar/module.h"
-#include "sylar/rock/rock_stream.h"
 #include "sylar/worker.h"
-#include "sylar/http/ws_server.h"
-#include "sylar/rock/rock_server.h"
-#include "sylar/ns/name_server_module.h"
 #include "sylar/db/fox_thread.h"
 #include "sylar/db/redis.h"
 
@@ -240,16 +236,6 @@ int Application::run_fiber() {
         if(i.type == "http") {
             server.reset(new sylar::http::HttpServer(i.keepalive,
                             process_worker, io_worker, accept_worker));
-        } else if(i.type == "ws") {
-            server.reset(new sylar::http::WSServer(
-                            process_worker, io_worker, accept_worker));
-        } else if(i.type == "rock") {
-            server.reset(new sylar::RockServer("rock",
-                            process_worker, io_worker, accept_worker));
-        } else if(i.type == "nameserver") {
-            server.reset(new sylar::RockServer("nameserver",
-                            process_worker, io_worker, accept_worker));
-            ModuleMgr::GetInstance()->add(std::make_shared<sylar::ns::NameServerModule>());
         } else {
             SYLAR_LOG_ERROR(g_logger) << "invalid server type=" << i.type
                 << LexicalCast<TcpServerConf, std::string>()(i);
@@ -280,7 +266,6 @@ int Application::run_fiber() {
 
     if(!g_service_discovery_zk->getValue().empty()) {
         m_serviceDiscovery.reset(new ZKServiceDiscovery(g_service_discovery_zk->getValue()));
-        m_rockSDLoadBalance.reset(new RockSDLoadBalance(m_serviceDiscovery));
 
         std::vector<TcpServer::ptr> svrs;
         if(!getServer("http", svrs)) {
@@ -321,22 +306,13 @@ int Application::run_fiber() {
         i->start();
     }
 
-    if(m_rockSDLoadBalance) {
-        m_rockSDLoadBalance->start();
+    if(m_serviceDiscovery) {
+        m_serviceDiscovery->start();
     }
 
     for(auto& i : modules) {
         i->onServerUp();
     }
-    //ZKServiceDiscovery::ptr m_serviceDiscovery;
-    //RockSDLoadBalance::ptr m_rockSDLoadBalance;
-    //sylar::ZKServiceDiscovery::ptr zksd(new sylar::ZKServiceDiscovery("127.0.0.1:21811"));
-    //zksd->registerServer("blog", "chat", sylar::GetIPv4() + ":8090", "xxx");
-    //zksd->queryServer("blog", "chat");
-    //zksd->setSelfInfo(sylar::GetIPv4() + ":8090");
-    //zksd->setSelfData("vvv");
-    //static RockSDLoadBalance::ptr rsdlb(new RockSDLoadBalance(zksd));
-    //rsdlb->start();
     return 0;
 }
 

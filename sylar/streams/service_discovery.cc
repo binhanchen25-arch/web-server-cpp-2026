@@ -306,7 +306,9 @@ bool ZKServiceDiscovery::getChildren(const std::string& path) {
     m_datas[domain][service].swap(infos);
     lock.unlock();
 
-    m_cb(domain, service, infos, new_vals);
+    if(m_cb) {
+        m_cb(domain, service, infos, new_vals);
+    }
     return true;
 }
 

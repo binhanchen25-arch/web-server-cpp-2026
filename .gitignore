@@ -28,3 +28,12 @@ stamp-h1
 *.pc
 depcomp
 *.xcodeproj
+
+/build/
+/lib/
+/bin/sylar
+/bin/my_http_server
+/bin/test1
+/bin/test_*
+/bin/echo_*
+/bin/orm

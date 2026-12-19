@@ -60,14 +60,6 @@
 #include "http/httpclient_parser.h"
 #include "http/servlet.h"
 #include "http/session_data.h"
-#include "http/ws_connection.h"
-#include "http/ws_server.h"
-#include "http/ws_servlet.h"
-#include "http/ws_session.h"
-
-#include "rock/rock_protocol.h"
-#include "rock/rock_server.h"
-#include "rock/rock_stream.h"
 
 #include "streams/async_socket_stream.h"
 #include "streams/load_balance.h"

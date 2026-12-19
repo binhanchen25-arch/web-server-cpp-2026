@@ -18,10 +18,10 @@ public:
 
 };
 
-class MyModule : public sylar::RockModule {
+class MyModule : public sylar::Module {
 public:
     MyModule()
-        :RockModule("hello", "1.0", "") {
+        :Module("hello", "1.0", "") {
         //sylar::Singleton<A>::GetInstance();
     }
 
@@ -37,8 +37,8 @@ public:
         return true;
     }
 
-    bool onServerReady() {
-        registerService("rock", "sylar.top", "blog");
+    bool onServerReady() override {
+        registerService("http", "sylar.top", "blog");
         auto rpy = sylar::RedisUtil::Cmd("local", "get abc");
         if(!rpy) {
             SYLAR_LOG_ERROR(g_logger) << "redis cmd get abc error";
@@ -48,41 +48,6 @@ public:
         }
         return true;
     }
-
-    bool handleRockRequest(sylar::RockRequest::ptr request
-                        ,sylar::RockResponse::ptr response
-                        ,sylar::RockStream::ptr stream) {
-        //SYLAR_LOG_INFO(g_logger) << "handleRockRequest " << request->toString();
-        //sleep(1);
-        response->setResult(0);
-        response->setResultStr("ok");
-        response->setBody("echo: " + request->getBody());
-
-        usleep(100 * 1000);
-        auto addr = stream->getLocalAddressString();
-        if(addr.find("8061") != std::string::npos) {
-            if(rand() % 100 < 50) {
-                usleep(10 * 1000);
-            } else if(rand() % 100 < 10) {
-                response->setResult(-1000);
-            }
-        } else {
-            //if(rand() % 100 < 25) {
-            //    usleep(10 * 1000);
-            //} else if(rand() % 100 < 10) {
-            //    response->setResult(-1000);
-            //}
-        }
-        return true;
-        //return rand() % 100 < 90;
-    }
-
-    bool handleRockNotify(sylar::RockNotify::ptr notify 
-                        ,sylar::RockStream::ptr stream) {
-        SYLAR_LOG_INFO(g_logger) << "handleRockNotify " << notify->toString();
-        return true;
-    }
-
 };
 
 extern "C" {
