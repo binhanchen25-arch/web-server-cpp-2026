@@ -36,4 +36,3 @@ depcomp
 /bin/test1
 /bin/test_*
 /bin/echo_*
-/bin/orm

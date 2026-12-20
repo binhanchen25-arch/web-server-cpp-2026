@@ -3,8 +3,6 @@ project(sylar)
 
 #add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/yaml-cpp)
 #add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/jsoncpp-1.8.4)
-#add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/sqlite-3.28.0)
-#add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/tinyxml2-7.0.1)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 include (cmake/utils.cmake)
@@ -18,8 +16,6 @@ include_directories(/apps/sylar/include)
 #include_directories(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart)
 #include_directories(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/yaml-cpp/include)
 #include_directories(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/jsoncpp-1.8.4/include)
-#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/sqlite-3.28.0)
-#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/tinyxml2-7.0.1)
 link_directories(/apps/sylar/lib)
 link_directories(/apps/sylar/lib64)
 
@@ -30,10 +26,10 @@ if(Boost_FOUND)
     include_directories(${Boost_INCLUDE_DIRS})
 endif()
 
-find_package(MySQL REQUIRED)
-if(MYSQL_FOUND)
-    include_directories(${MYSQL_INCLUDE_DIR})
-endif()
+find_path(JSONCPP_INCLUDE_DIR json/json.h HINTS /apps/sylar/include PATH_SUFFIXES jsoncpp)
+find_path(ZOOKEEPER_INCLUDE_DIR zookeeper/zookeeper.h HINTS /apps/sylar/include)
+find_library(ZOOKEEPER_MT_LIBRARY zookeeper_mt HINTS /apps/sylar/lib /apps/sylar/lib64)
+include_directories(${JSONCPP_INCLUDE_DIR} ${ZOOKEEPER_INCLUDE_DIR})
 
 find_package(Protobuf)
 if(Protobuf_FOUND)
@@ -53,16 +49,10 @@ set(LIB_SRC
     sylar/address.cc
     sylar/bytearray.cc
     sylar/config.cc
-    sylar/db/fox_thread.cc
-    sylar/db/mysql.cc
-    sylar/db/redis.cc
-    sylar/db/sqlite3.cc
     sylar/ds/bitmap.cc
     sylar/ds/roaring_bitmap.cc
     sylar/ds/roaring.c
     sylar/ds/util.cc
-    sylar/email/email.cc
-    sylar/email/smtp.cc
     sylar/env.cc
     sylar/daemon.cc
     sylar/fd_manager.cc
@@ -119,8 +109,7 @@ find_library(PTHREAD pthread)
 #set(LIBS ${LIBS} ${YAMLCPP})
 #set(LIBS ${LIBS} ${PTHREAD})
 
-set(LIBS
-        sylar
+target_link_libraries(sylar PUBLIC
         dl
         pthread
         yaml-cpp
@@ -128,14 +117,10 @@ set(LIBS
         ${ZLIB_LIBRARIES}
         ${OPENSSL_LIBRARIES}
         ${PROTOBUF_LIBRARIES}
-        event
-        hiredis_vip
-        mysqlclient_r
-        zookeeper_mt
-        sqlite3
-        tinyxml2
+        ${ZOOKEEPER_MT_LIBRARY}
         jemalloc
         )
+set(LIBS sylar)
 sylar_add_executable(test_util "tests/test_util.cc" sylar "${LIBS}")
 sylar_add_executable(test_hashmultimap "tests/test_hashmultimap.cc" sylar "${LIBS}")
 sylar_add_executable(test_hashmap "tests/test_hashmap.cc" sylar "${LIBS}")
@@ -176,9 +161,6 @@ sylar_add_executable(test_zlib_stream "tests/test_zlib_stream.cc" sylar "${LIBS}
 
 endif()
 sylar_add_executable(test_crypto "tests/test_crypto.cc" sylar "${LIBS}")
-sylar_add_executable(test_sqlite3 "tests/test_sqlite3.cc" sylar "${LIBS}")
-sylar_add_executable(test_email  "tests/test_email.cc" sylar "${LIBS}")
-sylar_add_executable(test_mysql "tests/test_mysql.cc" sylar "${LIBS}")
 sylar_add_executable(test_bitmap "tests/test_bitmap.cc" sylar "${LIBS}")
 sylar_add_executable(test_zkclient "tests/test_zookeeper.cc" sylar "${LIBS}")
 sylar_add_executable(test_service_discovery "tests/test_service_discovery.cc" sylar "${LIBS}")
@@ -192,23 +174,11 @@ if(BUILD_TEST)
     endforeach()
 endif()
 
-set(ORM_SRCS
-    sylar/orm/table.cc
-    sylar/orm/column.cc
-    sylar/orm/index.cc
-    sylar/orm/orm.cc
-    sylar/orm/util.cc
-    )
-sylar_add_executable(orm "${ORM_SRCS}" sylar "${LIBS}")
-
 add_library(test_module SHARED tests/test_module.cc)
+target_link_libraries(test_module PRIVATE sylar)
 
 sylar_add_executable(bin_sylar "sylar/main.cc" sylar "${LIBS}")
 set_target_properties(bin_sylar PROPERTIES OUTPUT_NAME "sylar")
-
-#add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/orm_out)
-#set(OLIBS ${LIBS} orm_data)
-#sylar_add_executable(test_orm "tests/test_orm.cc" orm_data "${OLIBS}")
 
 SET(EXECUTABLE_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/bin)
 SET(LIBRARY_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/lib)

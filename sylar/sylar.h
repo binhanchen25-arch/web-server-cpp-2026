@@ -38,17 +38,10 @@
 #include "util.h"
 #include "worker.h"
 
-#include "db/db.h"
-#include "db/mysql.h"
-#include "db/sqlite3.h"
-
 #include "ds/cache_status.h"
 #include "ds/lru_cache.h"
 #include "ds/timed_cache.h"
 #include "ds/timed_lru_cache.h"
-
-#include "email/email.h"
-#include "email/smtp.h"
 
 #include "http/http.h"
 #include "http/http11_common.h"

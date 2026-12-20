@@ -10,8 +10,6 @@
 #include "sylar/log.h"
 #include "sylar/module.h"
 #include "sylar/worker.h"
-#include "sylar/db/fox_thread.h"
-#include "sylar/db/redis.h"
 
 namespace sylar {
 
@@ -159,9 +157,6 @@ int Application::run_fiber() {
     }
 
     sylar::WorkerMgr::GetInstance()->init();
-    FoxThreadMgr::GetInstance()->init();
-    FoxThreadMgr::GetInstance()->start();
-    RedisMgr::GetInstance();
 
     auto http_confs = g_servers_conf->getValue();
     std::vector<TcpServer::ptr> svrs;
