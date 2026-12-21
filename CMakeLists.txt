@@ -1,51 +1,54 @@
-cmake_minimum_required(VERSION 3.0)
-project(hilar)
+cmake_minimum_required(VERSION 3.16)
+project(hilar LANGUAGES C CXX)
 
-#add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/yaml-cpp)
-#add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/jsoncpp-1.8.4)
+include(cmake/utils.cmake)
 
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
-include (cmake/utils.cmake)
+option(BUILD_TEST "Build additional tests and examples" OFF)
 
-set(CMAKE_VERBOSE_MAKEFILE ON)
-set(CMAKE_CXX_FLAGS "$ENV{CXXFLAGS} -rdynamic -O3 -fPIC -ggdb -std=c++11 -Wall -Wno-deprecated -Werror -Wno-unused-function -Wno-builtin-macro-redefined -Wno-deprecated-declarations")
-set(CMAKE_C_FLAGS "$ENV{CXXFLAGS} -rdynamic -O3 -fPIC -ggdb -std=c11 -Wall -Wno-deprecated -Werror -Wno-unused-function -Wno-builtin-macro-redefined -Wno-deprecated-declarations")
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-include_directories(.)
-include_directories(/apps/hilar/include)
-#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart)
-#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/yaml-cpp/include)
-#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/thirdpart/jsoncpp-1.8.4/include)
-link_directories(/apps/hilar/lib)
-link_directories(/apps/hilar/lib64)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/lib")
 
-option(BUILD_TEST "ON for complile test" OFF)
+add_compile_options(
+    -Wall -Werror -Wno-deprecated -Wno-unused-function
+    -Wno-builtin-macro-redefined -Wno-deprecated-declarations
+    "$<$<STREQUAL:$<CONFIG>,>:-O3;-ggdb>"
+)
 
 find_package(Boost REQUIRED)
-if(Boost_FOUND)
-    include_directories(${Boost_INCLUDE_DIRS})
-endif()
+find_package(OpenSSL REQUIRED)
+find_package(Protobuf REQUIRED)
+find_package(Threads REQUIRED)
+find_package(ZLIB REQUIRED)
+find_package(yaml-cpp CONFIG REQUIRED HINTS /apps/hilar)
 
+find_program(RAGEL_EXECUTABLE NAMES ragel)
 find_path(JSONCPP_INCLUDE_DIR json/json.h HINTS /apps/hilar/include PATH_SUFFIXES jsoncpp)
+find_library(JSONCPP_LIBRARY jsoncpp HINTS /apps/hilar/lib /apps/hilar/lib64)
 find_path(ZOOKEEPER_INCLUDE_DIR zookeeper/zookeeper.h HINTS /apps/hilar/include)
 find_library(ZOOKEEPER_MT_LIBRARY zookeeper_mt HINTS /apps/hilar/lib /apps/hilar/lib64)
-include_directories(${JSONCPP_INCLUDE_DIR} ${ZOOKEEPER_INCLUDE_DIR})
+find_library(JEMALLOC_LIBRARY jemalloc HINTS /apps/hilar/lib /apps/hilar/lib64)
 
-find_package(Protobuf)
-if(Protobuf_FOUND)
-    include_directories(${Protobuf_INCLUDE_DIRS})
-endif()
-find_package(OpenSSL REQUIRED)
-if(OPENSSL_FOUND)
-    include_directories(${OPENSSL_INCLUDE_DIR})
+foreach(dependency IN ITEMS RAGEL_EXECUTABLE JSONCPP_INCLUDE_DIR JSONCPP_LIBRARY
+                            ZOOKEEPER_INCLUDE_DIR ZOOKEEPER_MT_LIBRARY JEMALLOC_LIBRARY)
+    if(NOT ${dependency})
+        message(FATAL_ERROR "Required dependency not found: ${dependency}")
+    endif()
+endforeach()
+
+if(TARGET yaml-cpp::yaml-cpp)
+    set(YAML_CPP_TARGET yaml-cpp::yaml-cpp)
+else()
+    set(YAML_CPP_TARGET yaml-cpp)
 endif()
 
-find_package(ZLIB REQUIRED)
-if(ZLIB_FOUND)
-    include_directories(${ZLIB_INCLUDE_DIR})
-endif()
-
-set(LIB_SRC
+set(HILAR_SOURCES
     hilar/address.cc
     hilar/bytearray.cc
     hilar/config.cc
@@ -91,89 +94,86 @@ set(LIB_SRC
     hilar/worker.cc
     hilar/application.cc
     hilar/zk_client.cc
+)
+set(RAGEL_SOURCES
+    hilar/http/http11_parser.rl
+    hilar/http/httpclient_parser.rl
+    hilar/uri.rl
+)
+foreach(source IN LISTS RAGEL_SOURCES)
+    set(input "${CMAKE_CURRENT_SOURCE_DIR}/${source}")
+    set(output "${CMAKE_CURRENT_BINARY_DIR}/generated/${source}.cc")
+    get_filename_component(output_dir "${output}" DIRECTORY)
+    add_custom_command(
+        OUTPUT "${output}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${output_dir}"
+        COMMAND "${RAGEL_EXECUTABLE}" -l -C -G2 "${input}" -o "${output}"
+        DEPENDS "${input}"
+        VERBATIM
     )
+    list(APPEND HILAR_SOURCES "${output}")
+endforeach()
 
-ragelmaker(hilar/http/http11_parser.rl LIB_SRC ${CMAKE_CURRENT_SOURCE_DIR}/hilar/http)
-ragelmaker(hilar/http/httpclient_parser.rl LIB_SRC ${CMAKE_CURRENT_SOURCE_DIR}/hilar/http)
-ragelmaker(hilar/uri.rl LIB_SRC ${CMAKE_CURRENT_SOURCE_DIR}/hilar)
-
-add_library(hilar SHARED ${LIB_SRC})
-target_include_directories(hilar PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${Boost_INCLUDE_DIRS}
-    ${JSONCPP_INCLUDE_DIR}
-    ${ZOOKEEPER_INCLUDE_DIR}
-    ${Protobuf_INCLUDE_DIRS}
-    ${OPENSSL_INCLUDE_DIR}
-    )
+add_library(hilar SHARED ${HILAR_SOURCES})
+target_compile_features(hilar PUBLIC cxx_std_11)
+target_include_directories(hilar
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${JSONCPP_INCLUDE_DIR}"
+        "${ZOOKEEPER_INCLUDE_DIR}"
+)
+target_link_libraries(hilar
+    PUBLIC
+        Boost::boost
+        OpenSSL::SSL
+        OpenSSL::Crypto
+        protobuf::libprotobuf
+        Threads::Threads
+        ZLIB::ZLIB
+        ${YAML_CPP_TARGET}
+        "${JSONCPP_LIBRARY}"
+        "${ZOOKEEPER_MT_LIBRARY}"
+        "${JEMALLOC_LIBRARY}"
+    PRIVATE
+        ${CMAKE_DL_LIBS}
+)
 force_redefine_file_macro_for_sources(hilar)
-#add_library(hilar_static STATIC ${LIB_SRC})
-#SET_TARGET_PROPERTIES (hilar_static PROPERTIES OUTPUT_NAME "hilar")
 
-#find_library(YAMLCPP yaml-cpp)
-find_library(PTHREAD pthread)
-#set(LIBS ${LIBS} hilar)
-#set(LIBS ${LIBS} dl)
-#set(LIBS ${LIBS} ${YAMLCPP})
-#set(LIBS ${LIBS} ${PTHREAD})
+function(hilar_add_executable target source)
+    add_executable(${target} "${source}")
+    target_link_libraries(${target} PRIVATE hilar)
+    set_target_properties(${target} PROPERTIES ENABLE_EXPORTS ON)
+    force_redefine_file_macro_for_sources(${target})
+endfunction()
 
-target_link_libraries(hilar PUBLIC
-        dl
-        pthread
-        yaml-cpp
-        jsoncpp
-        ${ZLIB_LIBRARIES}
-        ${OPENSSL_LIBRARIES}
-        ${PROTOBUF_LIBRARIES}
-        ${ZOOKEEPER_MT_LIBRARY}
-        jemalloc
-        )
-set(LIBS hilar)
-hilar_add_executable(test_util "tests/test_util.cc" hilar "${LIBS}")
-hilar_add_executable(test_hashmultimap "tests/test_hashmultimap.cc" hilar "${LIBS}")
-hilar_add_executable(test_hashmap "tests/test_hashmap.cc" hilar "${LIBS}")
-hilar_add_executable(test_dict "tests/test_dict.cc" hilar "${LIBS}")
-hilar_add_executable(test_array "tests/test_array.cc" hilar "${LIBS}")
-if(BUILD_TEST)
-hilar_add_executable(test1 "tests/test.cc" hilar "${LIBS}")
-hilar_add_executable(test_config "tests/test_config.cc" hilar "${LIBS}")
-hilar_add_executable(test_thread "tests/test_thread.cc" hilar "${LIBS}")
-hilar_add_executable(test_fiber "tests/test_fiber.cc" hilar "${LIBS}")
-hilar_add_executable(test_scheduler "tests/test_scheduler.cc" hilar "${LIBS}")
-hilar_add_executable(test_iomanager "tests/test_iomanager.cc" hilar "${LIBS}")
-hilar_add_executable(test_hook "tests/test_hook.cc" hilar "${LIBS}")
-hilar_add_executable(test_address "tests/test_address.cc" hilar "${LIBS}")
-hilar_add_executable(test_socket "tests/test_socket.cc" hilar "${LIBS}")
-hilar_add_executable(test_socket_stream "tests/test_socket_stream.cc" hilar "${LIBS}")
-hilar_add_executable(test_bytearray "tests/test_bytearray.cc" hilar "${LIBS}")
-hilar_add_executable(test_http "tests/test_http.cc" hilar "${LIBS}")
-hilar_add_executable(test_http_parser "tests/test_http_parser.cc" hilar "${LIBS}")
-hilar_add_executable(test_tcp_server "tests/test_tcp_server.cc" hilar "${LIBS}")
-hilar_add_executable(echo_server "examples/echo_server.cc" hilar "${LIBS}")
-hilar_add_executable(test_http_server "tests/test_http_server.cc" hilar "${LIBS}")
-hilar_add_executable(test_uri "tests/test_uri.cc" hilar "${LIBS}")
-hilar_add_executable(my_http_server "samples/my_http_server.cc" hilar "${LIBS}")
+hilar_add_executable(bin_hilar hilar/main.cc)
+set_target_properties(bin_hilar PROPERTIES OUTPUT_NAME hilar)
 
-hilar_add_executable(echo_server_udp "examples/echo_server_udp.cc" hilar "${LIBS}")
-hilar_add_executable(echo_udp_client "examples/echo_udp_client.cc" hilar "${LIBS}")
+add_library(test_module SHARED tests/test_module.cc)
+target_link_libraries(test_module PRIVATE hilar)
 
-hilar_add_executable(test_daemon "tests/test_daemon.cc" hilar "${LIBS}")
-hilar_add_executable(test_env "tests/test_env.cc" hilar "${LIBS}")
-hilar_add_executable(test_application "tests/test_application.cc" hilar "${LIBS}")
-
-hilar_add_executable(test_http_connection "tests/test_http_connection.cc" hilar "${LIBS}")
-hilar_add_executable(test_lru "tests/test_lru.cc" hilar "${LIBS}")
-hilar_add_executable(test_timed_cache "tests/test_timed_cache.cc" hilar "${LIBS}")
-hilar_add_executable(test_timed_lru_cache "tests/test_timed_lru_cache.cc" hilar "${LIBS}")
-hilar_add_executable(test_zlib_stream "tests/test_zlib_stream.cc" hilar "${LIBS}")
-
-endif()
-hilar_add_executable(test_crypto "tests/test_crypto.cc" hilar "${LIBS}")
-hilar_add_executable(test_bitmap "tests/test_bitmap.cc" hilar "${LIBS}")
-hilar_add_executable(test_zkclient "tests/test_zookeeper.cc" hilar "${LIBS}")
-hilar_add_executable(test_service_discovery "tests/test_service_discovery.cc" hilar "${LIBS}")
+foreach(test IN ITEMS test_util test_hashmultimap test_hashmap test_dict test_array
+                      test_crypto test_bitmap test_service_discovery)
+    hilar_add_executable(${test} "tests/${test}.cc")
+endforeach()
+hilar_add_executable(test_zkclient tests/test_zookeeper.cc)
 
 if(BUILD_TEST)
+    foreach(test IN ITEMS test_config test_thread test_fiber test_scheduler
+                          test_iomanager test_hook test_address test_socket
+                          test_socket_stream test_bytearray test_http test_http_parser
+                          test_tcp_server test_http_server test_uri test_daemon test_env
+                          test_application test_http_connection test_lru test_timed_cache
+                          test_timed_lru_cache test_zlib_stream)
+        hilar_add_executable(${test} "tests/${test}.cc")
+    endforeach()
+    hilar_add_executable(test1 tests/test.cc)
+
+    foreach(example IN ITEMS echo_server echo_server_udp echo_udp_client)
+        hilar_add_executable(${example} "examples/${example}.cc")
+    endforeach()
+    hilar_add_executable(my_http_server samples/my_http_server.cc)
+
     enable_testing()
     foreach(test IN ITEMS test_address test_bytearray test_socket_stream
                           test_http test_http_parser test_service_discovery)
@@ -181,12 +181,3 @@ if(BUILD_TEST)
         set_tests_properties(${test} PROPERTIES TIMEOUT 10)
     endforeach()
 endif()
-
-add_library(test_module SHARED tests/test_module.cc)
-target_link_libraries(test_module PRIVATE hilar)
-
-hilar_add_executable(bin_hilar "hilar/main.cc" hilar "${LIBS}")
-set_target_properties(bin_hilar PROPERTIES OUTPUT_NAME "hilar")
-
-SET(EXECUTABLE_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/bin)
-SET(LIBRARY_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/lib)

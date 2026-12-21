@@ -1,4 +1,4 @@
-#include "uri.h"
+#include "hilar/uri.h"
 #include <sstream>
 
 namespace hilar {

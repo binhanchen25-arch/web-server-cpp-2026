@@ -4,7 +4,7 @@
 
 ## 构建
 
-使用支持 C++11 的编译器、CMake 和 Ragel。构建依赖包括 Boost、yaml-cpp、JsonCpp、OpenSSL、zlib、Protobuf 开发库、ZooKeeper 多线程 C 客户端和 jemalloc。
+使用支持 C++11 的编译器、CMake 3.16 或更新版本，以及 Ragel。构建依赖包括 Boost、yaml-cpp、JsonCpp、OpenSSL、zlib、Protobuf 开发库、ZooKeeper 多线程 C 客户端和 jemalloc。
 
 现有 `hilar/util/` 代码使用 OpenSSL 1.0 系列接口。若该版本装在独立目录，可在配置 CMake 时通过 `-DOPENSSL_ROOT_DIR=/path/to/openssl` 选择它。ZooKeeper 客户端需要提供 `zookeeper_init2` 接口，本项目已用 3.8.0 构建验证。
 
