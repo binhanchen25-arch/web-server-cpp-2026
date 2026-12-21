@@ -31,7 +31,7 @@ depcomp
 
 /build/
 /lib/
-/bin/sylar
+/bin/hilar
 /bin/my_http_server
 /bin/test1
 /bin/test_*

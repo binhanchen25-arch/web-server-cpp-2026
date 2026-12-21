@@ -1,5 +1,5 @@
-#include "sylar/module.h"
-#include "sylar/singleton.h"
+#include "hilar/module.h"
+#include "hilar/singleton.h"
 #include <iostream>
 
 class A {
@@ -14,21 +14,21 @@ public:
 
 };
 
-class MyModule : public sylar::Module {
+class MyModule : public hilar::Module {
 public:
     MyModule()
         :Module("hello", "1.0", "") {
-        //sylar::Singleton<A>::GetInstance();
+        //hilar::Singleton<A>::GetInstance();
     }
 
     bool onLoad() override {
-        sylar::Singleton<A>::GetInstance();
+        hilar::Singleton<A>::GetInstance();
         std::cout << "-----------onLoad------------" << std::endl;
         return true;
     }
 
     bool onUnload() override {
-        sylar::Singleton<A>::GetInstance();
+        hilar::Singleton<A>::GetInstance();
         std::cout << "-----------onUnload------------" << std::endl;
         return true;
     }
@@ -41,13 +41,13 @@ public:
 
 extern "C" {
 
-sylar::Module* CreateModule() {
-    sylar::Singleton<A>::GetInstance();
+hilar::Module* CreateModule() {
+    hilar::Singleton<A>::GetInstance();
     std::cout << "=============CreateModule=================" << std::endl;
     return new MyModule;
 }
 
-void DestoryModule(sylar::Module* ptr) {
+void DestoryModule(hilar::Module* ptr) {
     std::cout << "=============DestoryModule=================" << std::endl;
     delete ptr;
 }

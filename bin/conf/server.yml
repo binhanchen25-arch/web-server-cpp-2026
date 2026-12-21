@@ -2,7 +2,7 @@ servers:
     - address: ["0.0.0.0:8090", "127.0.0.1:8091", "/tmp/test.sock"]
       keepalive: 1
       timeout: 1000
-      name: sylar/1.1
+      name: hilar/1.1
       accept_worker: accept
       io_worker: http_io
       process_worker:  http_io

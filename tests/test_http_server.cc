@@ -1,38 +1,38 @@
-#include "sylar/http/http_server.h"
-#include "sylar/log.h"
+#include "hilar/http/http_server.h"
+#include "hilar/log.h"
 
-static sylar::Logger::ptr g_logger = SYLAR_LOG_ROOT();
+static hilar::Logger::ptr g_logger = HILAR_LOG_ROOT();
 
 #define XX(...) #__VA_ARGS__
 
 
-sylar::IOManager::ptr worker;
+hilar::IOManager::ptr worker;
 void run() {
-    g_logger->setLevel(sylar::LogLevel::INFO);
-    //sylar::http::HttpServer::ptr server(new sylar::http::HttpServer(true, worker.get(), sylar::IOManager::GetThis()));
-    sylar::http::HttpServer::ptr server(new sylar::http::HttpServer(true));
-    sylar::Address::ptr addr = sylar::Address::LookupAnyIPAddress("0.0.0.0:8020");
+    g_logger->setLevel(hilar::LogLevel::INFO);
+    //hilar::http::HttpServer::ptr server(new hilar::http::HttpServer(true, worker.get(), hilar::IOManager::GetThis()));
+    hilar::http::HttpServer::ptr server(new hilar::http::HttpServer(true));
+    hilar::Address::ptr addr = hilar::Address::LookupAnyIPAddress("0.0.0.0:8020");
     while(!server->bind(addr)) {
         sleep(2);
     }
     auto sd = server->getServletDispatch();
-    sd->addServlet("/sylar/xx", [](sylar::http::HttpRequest::ptr req
-                ,sylar::http::HttpResponse::ptr rsp
-                ,sylar::http::HttpSession::ptr session) {
+    sd->addServlet("/hilar/xx", [](hilar::http::HttpRequest::ptr req
+                ,hilar::http::HttpResponse::ptr rsp
+                ,hilar::http::HttpSession::ptr session) {
             rsp->setBody(req->toString());
             return 0;
     });
 
-    sd->addGlobServlet("/sylar/*", [](sylar::http::HttpRequest::ptr req
-                ,sylar::http::HttpResponse::ptr rsp
-                ,sylar::http::HttpSession::ptr session) {
+    sd->addGlobServlet("/hilar/*", [](hilar::http::HttpRequest::ptr req
+                ,hilar::http::HttpResponse::ptr rsp
+                ,hilar::http::HttpSession::ptr session) {
             rsp->setBody("Glob:\r\n" + req->toString());
             return 0;
     });
 
-    sd->addGlobServlet("/sylarx/*", [](sylar::http::HttpRequest::ptr req
-                ,sylar::http::HttpResponse::ptr rsp
-                ,sylar::http::HttpSession::ptr session) {
+    sd->addGlobServlet("/hilarx/*", [](hilar::http::HttpRequest::ptr req
+                ,hilar::http::HttpResponse::ptr rsp
+                ,hilar::http::HttpSession::ptr session) {
             rsp->setBody(XX(<html>
 <head><title>404 Not Found</title></head>
 <body>
@@ -54,8 +54,8 @@ void run() {
 }
 
 int main(int argc, char** argv) {
-    sylar::IOManager iom(1, true, "main");
-    worker.reset(new sylar::IOManager(3, false, "worker"));
+    hilar::IOManager iom(1, true, "main");
+    worker.reset(new hilar::IOManager(3, false, "worker"));
     iom.schedule(run);
     return 0;
 }

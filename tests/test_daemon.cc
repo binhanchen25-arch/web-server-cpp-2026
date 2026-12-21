@@ -1,15 +1,15 @@
-#include "sylar/daemon.h"
-#include "sylar/iomanager.h"
-#include "sylar/log.h"
+#include "hilar/daemon.h"
+#include "hilar/iomanager.h"
+#include "hilar/log.h"
 
-static sylar::Logger::ptr g_logger = SYLAR_LOG_ROOT();
+static hilar::Logger::ptr g_logger = HILAR_LOG_ROOT();
 
-sylar::Timer::ptr timer;
+hilar::Timer::ptr timer;
 int server_main(int argc, char** argv) {
-    SYLAR_LOG_INFO(g_logger) << sylar::ProcessInfoMgr::GetInstance()->toString();
-    sylar::IOManager iom(1);
+    HILAR_LOG_INFO(g_logger) << hilar::ProcessInfoMgr::GetInstance()->toString();
+    hilar::IOManager iom(1);
     timer = iom.addTimer(1000, [](){
-            SYLAR_LOG_INFO(g_logger) << "onTimer";
+            HILAR_LOG_INFO(g_logger) << "onTimer";
             static int count = 0;
             if(++count > 10) {
                 exit(1);
@@ -19,5 +19,5 @@ int server_main(int argc, char** argv) {
 }
 
 int main(int argc, char** argv) {
-    return sylar::start_daemon(argc, argv, server_main, argc != 1);
+    return hilar::start_daemon(argc, argv, server_main, argc != 1);
 }

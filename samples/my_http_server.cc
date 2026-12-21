@@ -1,34 +1,34 @@
-#include "sylar/http/http_server.h"
-#include "sylar/log.h"
+#include "hilar/http/http_server.h"
+#include "hilar/log.h"
 
-sylar::Logger::ptr g_logger = SYLAR_LOG_ROOT();
-sylar::IOManager::ptr worker;
+hilar::Logger::ptr g_logger = HILAR_LOG_ROOT();
+hilar::IOManager::ptr worker;
 void run() {
-    g_logger->setLevel(sylar::LogLevel::INFO);
-    sylar::Address::ptr addr = sylar::Address::LookupAnyIPAddress("0.0.0.0:8020");
+    g_logger->setLevel(hilar::LogLevel::INFO);
+    hilar::Address::ptr addr = hilar::Address::LookupAnyIPAddress("0.0.0.0:8020");
     if(!addr) {
-        SYLAR_LOG_ERROR(g_logger) << "get address error";
+        HILAR_LOG_ERROR(g_logger) << "get address error";
         return;
     }
 
-    sylar::http::HttpServer::ptr http_server(new sylar::http::HttpServer(true, worker.get()));
-    //sylar::http::HttpServer::ptr http_server(new sylar::http::HttpServer(true));
+    hilar::http::HttpServer::ptr http_server(new hilar::http::HttpServer(true, worker.get()));
+    //hilar::http::HttpServer::ptr http_server(new hilar::http::HttpServer(true));
     bool ssl = false;
     while(!http_server->bind(addr, ssl)) {
-        SYLAR_LOG_ERROR(g_logger) << "bind " << *addr << " fail";
+        HILAR_LOG_ERROR(g_logger) << "bind " << *addr << " fail";
         sleep(1);
     }
 
     if(ssl) {
-        //http_server->loadCertificates("/home/apps/soft/sylar/keys/server.crt", "/home/apps/soft/sylar/keys/server.key");
+        //http_server->loadCertificates("/home/apps/soft/hilar/keys/server.crt", "/home/apps/soft/hilar/keys/server.key");
     }
 
     http_server->start();
 }
 
 int main(int argc, char** argv) {
-    sylar::IOManager iom(1);
-    worker.reset(new sylar::IOManager(4, false));
+    hilar::IOManager iom(1);
+    worker.reset(new hilar::IOManager(4, false));
     iom.schedule(run);
     return 0;
 }

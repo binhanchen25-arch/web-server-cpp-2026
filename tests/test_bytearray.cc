@@ -1,24 +1,24 @@
-#include "sylar/bytearray.h"
-#include "sylar/sylar.h"
+#include "hilar/bytearray.h"
+#include "hilar/hilar.h"
 
-static sylar::Logger::ptr g_logger = SYLAR_LOG_ROOT();
+static hilar::Logger::ptr g_logger = HILAR_LOG_ROOT();
 void test() {
 #define XX(type, len, write_fun, read_fun, base_len) {\
     std::vector<type> vec; \
     for(int i = 0; i < len; ++i) { \
         vec.push_back(rand()); \
     } \
-    sylar::ByteArray::ptr ba(new sylar::ByteArray(base_len)); \
+    hilar::ByteArray::ptr ba(new hilar::ByteArray(base_len)); \
     for(auto& i : vec) { \
         ba->write_fun(i); \
     } \
     ba->setPosition(0); \
     for(size_t i = 0; i < vec.size(); ++i) { \
         type v = ba->read_fun(); \
-        SYLAR_ASSERT(v == vec[i]); \
+        HILAR_ASSERT(v == vec[i]); \
     } \
-    SYLAR_ASSERT(ba->getReadSize() == 0); \
-    SYLAR_LOG_INFO(g_logger) << #write_fun "/" #read_fun \
+    HILAR_ASSERT(ba->getReadSize() == 0); \
+    HILAR_LOG_INFO(g_logger) << #write_fun "/" #read_fun \
                     " (" #type " ) len=" << len \
                     << " base_len=" << base_len \
                     << " size=" << ba->getSize(); \
@@ -44,28 +44,28 @@ void test() {
     for(int i = 0; i < len; ++i) { \
         vec.push_back(rand()); \
     } \
-    sylar::ByteArray::ptr ba(new sylar::ByteArray(base_len)); \
+    hilar::ByteArray::ptr ba(new hilar::ByteArray(base_len)); \
     for(auto& i : vec) { \
         ba->write_fun(i); \
     } \
     ba->setPosition(0); \
     for(size_t i = 0; i < vec.size(); ++i) { \
         type v = ba->read_fun(); \
-        SYLAR_ASSERT(v == vec[i]); \
+        HILAR_ASSERT(v == vec[i]); \
     } \
-    SYLAR_ASSERT(ba->getReadSize() == 0); \
-    SYLAR_LOG_INFO(g_logger) << #write_fun "/" #read_fun \
+    HILAR_ASSERT(ba->getReadSize() == 0); \
+    HILAR_LOG_INFO(g_logger) << #write_fun "/" #read_fun \
                     " (" #type " ) len=" << len \
                     << " base_len=" << base_len \
                     << " size=" << ba->getSize(); \
     ba->setPosition(0); \
-    SYLAR_ASSERT(ba->writeToFile("/tmp/" #type "_" #len "-" #read_fun ".dat")); \
-    sylar::ByteArray::ptr ba2(new sylar::ByteArray(base_len * 2)); \
-    SYLAR_ASSERT(ba2->readFromFile("/tmp/" #type "_" #len "-" #read_fun ".dat")); \
+    HILAR_ASSERT(ba->writeToFile("/tmp/" #type "_" #len "-" #read_fun ".dat")); \
+    hilar::ByteArray::ptr ba2(new hilar::ByteArray(base_len * 2)); \
+    HILAR_ASSERT(ba2->readFromFile("/tmp/" #type "_" #len "-" #read_fun ".dat")); \
     ba2->setPosition(0); \
-    SYLAR_ASSERT(ba->toString() == ba2->toString()); \
-    SYLAR_ASSERT(ba->getPosition() == 0); \
-    SYLAR_ASSERT(ba2->getPosition() == 0); \
+    HILAR_ASSERT(ba->toString() == ba2->toString()); \
+    HILAR_ASSERT(ba->getPosition() == 0); \
+    HILAR_ASSERT(ba2->getPosition() == 0); \
 }
     XX(int8_t,  100, writeFint8, readFint8, 1);
     XX(uint8_t, 100, writeFuint8, readFuint8, 1);

@@ -1,7 +1,7 @@
-#include "sylar/sylar.h"
-#include "sylar/ds/dict.h"
+#include "hilar/hilar.h"
+#include "hilar/ds/dict.h"
 
-static sylar::Logger::ptr g_logger = SYLAR_LOG_ROOT();
+static hilar::Logger::ptr g_logger = HILAR_LOG_ROOT();
 
 struct PidVid {
     PidVid(uint32_t p = 0, uint32_t v = 0)
@@ -15,7 +15,7 @@ struct PidVid {
 };
 
 void gen() {
-    sylar::ds::Dict<int, PidVid> tmp;
+    hilar::ds::Dict<int, PidVid> tmp;
     for(int i = 0; i < 500000; ++i) {
         int32_t len = rand() % 10 + 5;
         int k = rand();
@@ -32,14 +32,14 @@ void gen() {
 
 void test() {
     for(int i = 0; i < 10000; ++i) {
-        SYLAR_LOG_INFO(g_logger) << "i=" << i;
+        HILAR_LOG_INFO(g_logger) << "i=" << i;
         std::ifstream ifs("./dict.data");
-        sylar::ds::Dict<int, PidVid> tmp;
+        hilar::ds::Dict<int, PidVid> tmp;
         if(!tmp.readFrom(ifs)) {
-            SYLAR_LOG_INFO(g_logger) << "error";
+            HILAR_LOG_INFO(g_logger) << "error";
         }
         if(i % 100 == 0) {
-            SYLAR_LOG_INFO(g_logger) << "over..." << (i + 1);
+            HILAR_LOG_INFO(g_logger) << "over..." << (i + 1);
         }
     }
 }
