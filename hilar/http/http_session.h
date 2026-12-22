@@ -1,6 +1,6 @@
 /**
  * @file http_session.h
- * @brief HTTPSession封装
+ * @brief HTTP 服务端会话
  * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
  */
 
@@ -14,7 +14,7 @@ namespace hilar {
 namespace http {
 
 /**
- * @brief HTTPSession封装
+ * @brief 在套接字连接上接收 HTTP 请求并发送响应
  */
 class HttpSession : public SocketStream {
 public:
@@ -23,8 +23,8 @@ public:
 
     /**
      * @brief 构造函数
-     * @param[in] sock Socket类型
-     * @param[in] owner 是否托管
+     * @param[in] sock 会话使用的套接字
+     * @param[in] owner 是否在会话析构时关闭套接字
      */
     HttpSession(Socket::ptr sock, bool owner = true);
 
