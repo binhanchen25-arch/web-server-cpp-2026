@@ -22,14 +22,14 @@ public:
 
     /**
      * @brief 构造函数
-     * @param[in] sock Socket类
-     * @param[in] owner 是否完全控制
+     * @param[in] sock 用于读写的套接字
+     * @param[in] owner 是否在流析构时关闭套接字
      */
     SocketStream(Socket::ptr sock, bool owner = true);
 
     /**
      * @brief 析构函数
-     * @details 如果m_owner=true,则close
+     * @details 流拥有套接字时会将其关闭
      */
     ~SocketStream();
 
@@ -60,8 +60,8 @@ public:
      * @param[in] buffer 待发送数据的内存
      * @param[in] length 待发送数据的内存长度
      * @return
-     *      @retval >0 返回实际接收到的数据长度
-     *      @retval =0 socket被远端关闭
+     *      @retval >0 实际写入的字节数
+     *      @retval =0 未写入数据
      *      @retval <0 socket错误
      */
     virtual int write(const void* buffer, size_t length) override;
@@ -71,8 +71,8 @@ public:
      * @param[in] ba 待发送数据的ByteArray
      * @param[in] length 待发送数据的内存长度
      * @return
-     *      @retval >0 返回实际接收到的数据长度
-     *      @retval =0 socket被远端关闭
+     *      @retval >0 实际写入的字节数
+     *      @retval =0 未写入数据
      *      @retval <0 socket错误
      */
     virtual int write(ByteArray::ptr ba, size_t length) override;
