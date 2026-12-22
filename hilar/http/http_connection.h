@@ -1,7 +1,7 @@
 /**
  * @file http_connection.h
  * @brief HTTP客户端类
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __HILAR_HTTP_CONNECTION_H__
 #define __HILAR_HTTP_CONNECTION_H__

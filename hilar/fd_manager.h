@@ -1,7 +1,7 @@
 /**
  * @file fd_manager.h
  * @brief 文件句柄管理类
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __FD_MANAGER_H__
 #define __FD_MANAGER_H__

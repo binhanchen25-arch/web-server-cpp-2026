@@ -1,7 +1,7 @@
 /**
  * @file tcp_server.h
  * @brief TCP服务器的封装
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __HILAR_TCP_SERVER_H__
 #define __HILAR_TCP_SERVER_H__

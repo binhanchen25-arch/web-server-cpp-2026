@@ -1,7 +1,7 @@
 /**
  * @file http11_parser.h
  * @brief HTTP/1.x 请求解析接口
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef http11_parser_h
 #define http11_parser_h

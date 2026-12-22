@@ -1,7 +1,7 @@
 /**
  * @file stream.h
  * @brief 流接口
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __HILAR_STREAM_H__
 #define __HILAR_STREAM_H__

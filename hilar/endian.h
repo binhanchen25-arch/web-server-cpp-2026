@@ -1,7 +1,7 @@
 /**
  * @file endian.h
  * @brief 字节序操作函数(大端/小端)
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __HILAR_ENDIAN_H__
 #define __HILAR_ENDIAN_H__

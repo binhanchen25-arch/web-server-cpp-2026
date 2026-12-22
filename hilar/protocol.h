@@ -1,7 +1,7 @@
 /**
  * @file protocol.h
  * @brief 自定义协议
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __HILAR_PROTOCOL_H__
 #define __HILAR_PROTOCOL_H__

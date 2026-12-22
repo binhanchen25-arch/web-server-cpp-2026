@@ -1,7 +1,7 @@
 /**
  * @file scheduler.h
  * @brief 协程调度器封装
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __HILAR_SCHEDULER_H__
 #define __HILAR_SCHEDULER_H__

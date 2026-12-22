@@ -58,4 +58,6 @@ cmake --build build -j2 --target test_address test_bytearray test_socket_stream 
 | `bin/conf/` | 完整服务的 YAML 配置示例 |
 | `tests/` | 各模块的独立测试程序 |
 
+## 版权声明
 
+原始头文件的版权声明见 [NOTICE](NOTICE)。

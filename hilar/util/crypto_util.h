@@ -1,7 +1,7 @@
 /**
  * @file crypto_util.h
  * @brief 加解密工具函数
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __HILAR_UTIL_CRYPTO_UTIL_H__
 #define __HILAR_UTIL_CRYPTO_UTIL_H__

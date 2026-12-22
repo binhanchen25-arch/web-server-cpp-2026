@@ -1,7 +1,7 @@
 /**
  * @file config.h
  * @brief 配置模块
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __HILAR_CONFIG_H__
 #define __HILAR_CONFIG_H__

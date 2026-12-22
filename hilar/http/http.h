@@ -1,7 +1,7 @@
 /**
  * @file http.h
  * @brief HTTP定义结构体封装
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __HILAR_HTTP_HTTP_H__
 #define __HILAR_HTTP_HTTP_H__

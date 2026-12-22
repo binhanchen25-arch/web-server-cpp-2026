@@ -1,0 +1,35 @@
+The following copyright notice applies to the listed source headers.
+
+Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+
+- hilar/address.h
+- hilar/bytearray.h
+- hilar/config.h
+- hilar/endian.h
+- hilar/fd_manager.h
+- hilar/fiber.h
+- hilar/hilar.h
+- hilar/hook.h
+- hilar/http/http.h
+- hilar/http/http11_parser.h
+- hilar/http/http_connection.h
+- hilar/http/http_parser.h
+- hilar/http/http_server.h
+- hilar/http/http_session.h
+- hilar/http/servlet.h
+- hilar/iomanager.h
+- hilar/log.h
+- hilar/macro.h
+- hilar/noncopyable.h
+- hilar/protocol.h
+- hilar/scheduler.h
+- hilar/singleton.h
+- hilar/socket.h
+- hilar/stream.h
+- hilar/streams/socket_stream.h
+- hilar/tcp_server.h
+- hilar/thread.h
+- hilar/timer.h
+- hilar/uri.h
+- hilar/util.h
+- hilar/util/crypto_util.h

@@ -1,7 +1,7 @@
 /**
  * @file hilar.h
  * @brief hilar头文件
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 #ifndef __HILAR_HILAR_H__
 #define __HILAR_HILAR_H__

@@ -1,7 +1,7 @@
 /**
  * @file http_session.h
  * @brief HTTP 服务端会话
- * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
+ * @copyright See NOTICE for the original copyright statement.
  */
 
 #ifndef __HILAR_HTTP_SESSION_H__
