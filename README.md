@@ -58,6 +58,6 @@ cmake --build build -j2 --target test_address test_bytearray test_socket_stream 
 | `bin/conf/` | 完整服务的 YAML 配置示例 |
 | `tests/` | 各模块的独立测试程序 |
 
-## 版权声明
+## 致谢与版权声明
 
-原始头文件的版权声明见 [NOTICE](NOTICE)。
+Hilar 的开发参考了 Sylar C++ 服务器框架，感谢原作者及贡献者。原始头文件的版权声明见 [NOTICE](NOTICE)。
