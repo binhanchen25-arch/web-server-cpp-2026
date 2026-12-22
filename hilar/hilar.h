@@ -1,9 +1,6 @@
 /**
  * @file hilar.h
  * @brief hilar头文件
- * @author sylar.yin
- * @email 564628276@qq.com
- * @date 2019-05-24
  * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
  */
 #ifndef __HILAR_HILAR_H__

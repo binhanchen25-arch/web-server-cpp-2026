@@ -1,9 +1,6 @@
 /**
  * @file log.h
  * @brief 日志模块封装
- * @author sylar.yin
- * @email 564628276@qq.com
- * @date 2019-05-23
  * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
  */
 #ifndef __HILAR_LOG_H__

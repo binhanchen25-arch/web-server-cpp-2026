@@ -1,9 +1,6 @@
 /**
  * @file noncopyable.h
  * @brief 不可拷贝对象封装
- * @author sylar.yin
- * @email 564628276@qq.com
- * @date 2019-05-31
  * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
  */
 #ifndef __HILAR_NONCOPYABLE_H__
