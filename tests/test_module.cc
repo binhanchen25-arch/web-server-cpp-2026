@@ -34,7 +34,7 @@ public:
     }
 
     bool onServerReady() override {
-        registerService("http", "sylar.top", "blog");
+        registerService("http", "example.com", "blog");
         return true;
     }
 };

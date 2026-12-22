@@ -18,12 +18,19 @@ cmake --build build --target my_http_server -j2
 
 ## 运行 HTTP 示例
 
+在一个终端启动服务。
+
 ```bash
 ./bin/my_http_server
+```
+
+在另一个终端请求本机的 8020 端口。
+
+```bash
 curl -i http://127.0.0.1:8020/
 ```
 
-示例监听 TCP 8020 端口。根路径没有注册处理器，默认返回 HTTP 404。可以在 `samples/my_http_server.cc` 中通过服务端的 Servlet 调度器注册路由。
+根路径默认返回 HTTP 404。可在 `samples/my_http_server.cc` 中通过 Servlet 调度器注册处理器。
 
 主程序 `./bin/hilar -s` 从 `bin/conf/server.yml` 读取监听配置，服务类型为 `http`。HTTPS 使用相同的服务类型，另行设置 `ssl`、`cert_file` 和 `key_file`。
 

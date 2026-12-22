@@ -156,7 +156,7 @@ std::string HttpRequest::toString() const {
 
 std::ostream& HttpRequest::dump(std::ostream& os) const {
     //GET /uri HTTP/1.1
-    //Host: wwww.sylar.top
+    //Host: example.com
     //
     //
     os << HttpMethodToString(m_method) << " "

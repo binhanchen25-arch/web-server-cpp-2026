@@ -4,7 +4,7 @@
 static hilar::Logger::ptr g_logger = HILAR_LOG_ROOT();
 
 const char test_request_data[] = "POST / HTTP/1.1\r\n"
-                                "Host: www.sylar.top\r\n"
+                                "Host: example.com\r\n"
                                 "Content-Length: 10\r\n\r\n"
                                 "1234567890";
 

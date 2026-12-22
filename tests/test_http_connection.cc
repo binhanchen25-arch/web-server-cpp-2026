@@ -10,7 +10,7 @@ static hilar::Logger::ptr g_logger = HILAR_LOG_ROOT();
 
 void test_pool() {
     hilar::http::HttpConnectionPool::ptr pool(new hilar::http::HttpConnectionPool(
-                "www.sylar.top", "", 80, false, 10, 1000 * 30, 5));
+                "example.com", "", 80, false, 10, 1000 * 30, 5));
 
     hilar::IOManager::GetThis()->addTimer(1000, [pool](){
             auto r = pool->doGet("/", 300);
@@ -19,7 +19,7 @@ void test_pool() {
 }
 
 void run() {
-    hilar::Address::ptr addr = hilar::Address::LookupAnyIPAddress("www.sylar.top:80");
+    hilar::Address::ptr addr = hilar::Address::LookupAnyIPAddress("example.com:80");
     if(!addr) {
         HILAR_LOG_INFO(g_logger) << "get addr error";
         return;
@@ -34,8 +34,8 @@ void run() {
 
     hilar::http::HttpConnection::ptr conn(new hilar::http::HttpConnection(sock));
     hilar::http::HttpRequest::ptr req(new hilar::http::HttpRequest);
-    req->setPath("/blog/");
-    req->setHeader("host", "www.sylar.top");
+    req->setPath("/");
+    req->setHeader("host", "example.com");
     HILAR_LOG_INFO(g_logger) << "req:" << std::endl
         << *req;
 
@@ -54,7 +54,7 @@ void run() {
 
     HILAR_LOG_INFO(g_logger) << "=========================";
 
-    auto r = hilar::http::HttpConnection::DoGet("http://www.sylar.top/blog/", 300);
+    auto r = hilar::http::HttpConnection::DoGet("http://example.com/", 300);
     HILAR_LOG_INFO(g_logger) << "result=" << r->result
         << " error=" << r->error
         << " rsp=" << (r->response ? r->response->toString() : "");

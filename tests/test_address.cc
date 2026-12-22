@@ -9,7 +9,7 @@ void test() {
     HILAR_LOG_INFO(g_logger) << "begin";
     bool v = hilar::Address::Lookup(addrs, "localhost:3080");
     //bool v = hilar::Address::Lookup(addrs, "www.baidu.com", AF_INET);
-    //bool v = hilar::Address::Lookup(addrs, "www.sylar.top", AF_INET);
+    //bool v = hilar::Address::Lookup(addrs, "example.com", AF_INET);
     HILAR_LOG_INFO(g_logger) << "end";
     if(!v) {
         HILAR_LOG_ERROR(g_logger) << "lookup fail";
@@ -44,7 +44,6 @@ void test_iface() {
 }
 
 void test_ipv4() {
-    //auto addr = hilar::IPAddress::Create("www.sylar.top");
     auto addr = hilar::IPAddress::Create("127.0.0.8");
     if(addr) {
         HILAR_LOG_INFO(g_logger) << addr->toString();

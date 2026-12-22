@@ -3,7 +3,7 @@
 
 void test_request() {
     hilar::http::HttpRequest::ptr req(new hilar::http::HttpRequest);
-    req->setHeader("host" , "www.sylar.top");
+    req->setHeader("host" , "example.com");
     req->setBody("hello hilar");
     req->dump(std::cout) << std::endl;
 }
