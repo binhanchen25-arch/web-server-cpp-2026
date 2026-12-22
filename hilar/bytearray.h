@@ -1,6 +1,6 @@
 /**
  * @file bytearray.h
- * @brief 二进制数组(序列化/反序列化)
+ * @brief 支持分块存储和序列化的字节数组
  * @copyright Copyright (c) 2019年 sylar.yin All rights reserved (www.sylar.top)
  */
 #ifndef __HILAR_BYTEARRAY_H__
@@ -16,7 +16,7 @@
 namespace hilar {
 
 /**
- * @brief 二进制数组,提供基础类型的序列化,反序列化功能
+ * @brief 将基础类型序列化到字节数组，或从中反序列化
  */
 class ByteArray {
 public:
@@ -52,7 +52,7 @@ public:
 
     /**
      * @brief 使用指定长度的内存块构造ByteArray
-     * @param[in] base_size 内存块大小
+     * @param[in] base_size 每个内存块的大小（字节）
      */
     ByteArray(size_t base_size = 4096);
 
