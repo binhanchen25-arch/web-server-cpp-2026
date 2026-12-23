@@ -1,6 +1,6 @@
 # Hilar
 
-Hilar 是面向 Linux 的 C++ 网络服务框架，提供协程调度、基于 epoll 的事件管理、TCP 和 UDP 套接字，以及 HTTP 客户端和服务端。`SocketStream` 可读写连续缓冲区，也可通过 `iovec` 对分块的 `ByteArray` 执行分散读取和聚集写入。
+Hilar 是面向 Linux 的 C++ 网络服务框架，提供协程调度、基于 epoll 的事件管理、TCP 和 UDP 套接字，以及 HTTP 客户端和服务端。`SocketStream` 可读写连续缓冲区。
 
 ## 构建
 
